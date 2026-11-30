@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>量化交易机器人背后的完整数学体系 · 中文交互式速查表</title>
+  <meta name="description" content="10 个关卡、50 个核心公式、148 个已测 Python 函数与 31 个在线实时试算器：覆盖概率论、统计学、线性代数、最优化、时间序列、随机微积分、衍生品、组合风控、微观结构与量化研究。">
+  <meta name="keywords" content="量化交易,量化金融,量化数学,量化面试,Black-Scholes,凯利公式,夏普比率,VaR,协整,GARCH,Python量化,Quant Trading Math">
+  <link rel="canonical" href="https://natelindev.github.io/quant-trading-math-zh/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="量化交易机器人背后的完整数学体系 · 中文交互式速查表">
+  <meta property="og:description" content="10 个关卡、50 个核心公式、31 个实时试算器与 148 个已测 Python 函数，覆盖量化研究、交易、开发与风控全链路。">
+  <meta property="og:url" content="https://natelindev.github.io/quant-trading-math-zh/">
+  <meta property="og:image" content="https://natelindev.github.io/quant-trading-math-zh/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="量化交易机器人背后的完整数学体系 · 中文交互式速查表">
+  <meta name="twitter:description" content="10 个关卡、50 个核心公式、31 个在线实时试算器与量化面试题库，零门槛点开即算。">
+  <meta name="twitter:image" content="https://natelindev.github.io/quant-trading-math-zh/og-image.png">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = saved || "light dark";
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <a class="skip-link" href="#sheet">跳到公式主表</a>
+
+  <div class="page">
+    <!-- 顶部宽幅报头 -->
+    <header class="masthead">
+      <div class="masthead-main">
+        <div class="hero-brand">
+          <div class="hero-kicker">QUANT TRADING MATH · 中文交互版</div>
+          <h1 class="hero-title">
+            <span class="title-highlight">量化交易机器人背后的</span><br>
+            <span class="title-highlight">完整数学体系</span>
+          </h1>
+          <p class="hero-sub">
+            10 个关卡，50 个核心公式。点击任意卡片查看完整推导、面试解析、Python 代码，并调用本地 <code>qtmath</code> 实时试算。
+          </p>
+        </div>
+
+        <aside class="masthead-panel" aria-label="学习进度与快捷工具">
+          <div class="progress-box">
+            <div class="progress-head">
+              <span class="progress-label">掌握进度</span>
+              <span class="progress-count" id="masteryCount">0 / 50</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0" id="masteryBarWrap" aria-label="已掌握公式进度">
+              <div class="progress-fill" id="masteryFill"></div>
+            </div>
+            <p class="progress-hint" id="masteryHint">从第 1 关起步，绝大多数交易员卡在第 2 关。</p>
+          </div>
+
+          <div class="masthead-actions">
+            <button type="button" class="btn btn-gold" id="openTutorBtn">
+              复制 AI 导师提示词
+            </button>
+            <a class="btn btn-ghost" href="https://github.com/natelindev/quant-trading-math-zh" target="_blank" rel="noopener noreferrer">
+              GitHub 仓库 ⭐
+            </a>
+            <button type="button" class="btn btn-ghost" id="themeToggleBtn" aria-label="切换明暗主题">
+              <span class="theme-opt theme-opt-to-dark">切换深色</span>
+              <span class="theme-opt theme-opt-to-light">切换浅色</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 4 个岗位卡片（复刻速查表顶部 4 栏并支持点击筛选） -->
+      <section class="roles-section" aria-label="按目标岗位筛选关卡">
+        <div class="roles-bar-head">
+          <span class="section-eyebrow">按岗位定位核心关卡（点击筛选）</span>
+          <button type="button" class="text-btn" id="clearRoleBtn" hidden>显示全部 10 关</button>
+        </div>
+        <div class="roles-grid" id="rolesGrid"></div>
+      </section>
+    </header>
+
+    <!-- 吸顶搜索、筛选与关卡直达栏 -->
+    <nav class="toolbar" aria-label="搜索与关卡导航">
+      <div class="toolbar-inner">
+        <div class="search-wrap">
+          <label class="sr-only" for="searchInput">搜索公式、中文名、英文术语或面试题</label>
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="搜索公式、术语、面试题…（按 / 聚焦）" autocomplete="off">
+          <button type="button" class="search-clear" id="searchClearBtn" aria-label="清除搜索" hidden>×</button>
+        </div>
+
+        <div class="filter-pills" role="group" aria-label="筛选条件">
+          <button type="button" class="pill is-active" data-filter="all">全部 <span id="countAll">50</span></button>
+          <button type="button" class="pill" data-filter="calc">可试算 <span id="countCalc">31</span></button>
+          <button type="button" class="pill" data-filter="unmastered">未掌握</button>
+          <button type="button" class="pill" data-filter="mastered">已掌握</button>
+        </div>
+
+        <div class="level-jumps" id="levelJumps" aria-label="快速跳转到关卡"></div>
+      </div>
+    </nav>
+
+    <!-- 当前筛选提示条 -->
+    <div class="active-banner" id="activeBanner" hidden>
+      <span id="activeBannerText"></span>
+      <button type="button" class="text-btn" id="resetAllBtn">重置全部筛选</button>
+    </div>
+
+    <!-- 主内容：10 个关卡 × 50 张公式卡片 -->
+    <main id="sheet" class="sheet" aria-live="polite">
+      <div class="loading-state" id="loadingState">正在加载 10 个关卡与 50 个公式…</div>
+    </main>
+
+    <!-- 空搜索态 -->
+    <div class="empty-state" id="emptyState" hidden>
+      <p class="empty-title">没有找到匹配的公式</p>
+      <p class="empty-desc">可以尝试搜索“贝叶斯”“凯利”“Black-Scholes”“协整”“VaR”或重置筛选条件。</p>
+      <button type="button" class="btn btn-gold" id="emptyResetBtn">重置筛选</button>
+    </div>
+
+    <!-- 底部：学习路径 + 免费学习资源（复刻原版速查表底栏） -->
+    <footer class="sheet-footer">
+      <div class="footer-grid">
+        <section class="footer-card" aria-labelledby="pathsHeading">
+          <h2 id="pathsHeading">你的学习路径</h2>
+          <div class="paths-list" id="pathsList"></div>
+        </section>
+
+        <section class="footer-card" aria-labelledby="resourcesHeading">
+          <h2 id="resourcesHeading">免费学习资源</h2>
+          <ul class="resources-list" id="resourcesList"></ul>
+        </section>
+      </div>
+
+      <div class="footer-meta">
+        <span id="runtimeInfo">实时试算由 <code>qtmath</code>（numpy + scipy / 浏览器原生计算引擎）驱动</span>
+        <span>MIT 协议 · 仅作教学与研究用途，不构成投资建议，实盘前请先模拟盘测试</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 公式详情与在线试算模态框 -->
+  <dialog id="formulaDialog" class="modal" closedby="any" aria-labelledby="modalTitle">
+    <div class="modal-shell">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-crumbs">
+            <span class="badge badge-gold" id="modalLevelBadge">第 1 关</span>
+            <span class="badge" id="modalIdBadge">1.1</span>
+            <span class="modal-level-name" id="modalLevelName">概率论</span>
+          </div>
+          <h2 id="modalTitle" class="modal-title">公式标题</h2>
+        </div>
+
+        <div class="modal-header-actions">
+          <button type="button" class="btn btn-sm" id="modalMasterBtn">标记为已掌握</button>
+          <button type="button" class="icon-btn" id="modalPrevBtn" title="上一个公式（←）" aria-label="上一个公式">←</button>
+          <button type="button" class="icon-btn" id="modalNextBtn" title="下一个公式（→）" aria-label="下一个公式">→</button>
+          <button type="button" class="icon-btn" id="modalCloseBtn" title="关闭（Esc）" aria-label="关闭窗口">×</button>
+        </div>
+      </header>
+
+      <div class="modal-body" id="modalBody">
+        <section class="modal-formula-box" aria-label="核心公式">
+          <div class="modal-math" id="modalMath"></div>
+          <div class="modal-formula-plain" id="modalFormulaPlain"></div>
+        </section>
+
+        <section class="modal-section">
+          <h3>核心含义</h3>
+          <div class="prose" id="modalMeans"></div>
+        </section>
+
+        <section class="modal-section">
+          <h3>实战如何赚钱与计算示例</h3>
+          <div class="prose" id="modalPays"></div>
+        </section>
+
+        <!-- 在线 qtmath 实时试算区（有计算器时展示） -->
+        <section class="modal-section calc-panel" id="calcPanel" hidden>
+          <div class="calc-head">
+            <div>
+              <h3 id="calcTitle">实时在线试算</h3>
+              <p class="calc-fn" id="calcFn"></p>
+            </div>
+            <button type="button" class="text-btn" id="calcResetBtn">恢复示例参数</button>
+          </div>
+          <form class="calc-form" id="calcForm" novalidate></form>
+          <div class="calc-error" id="calcError" hidden></div>
+          <div class="calc-results" id="calcResults"></div>
+          <div class="calc-call-wrap" id="calcCallWrap" hidden>
+            <span class="calc-call-label">调用语句</span>
+            <code id="calcCall"></code>
+          </div>
+        </section>
+
+        <!-- 面试题与折叠答案 -->
+        <section class="modal-section interview-panel">
+          <h3>面试考法</h3>
+          <div class="prose interview-q" id="modalInterviewQ"></div>
+          <details class="answer-disclosure" id="modalAnswerDetails">
+            <summary>查看详细解答</summary>
+            <div class="answer-content prose" id="modalInterviewA"></div>
+          </details>
+        </section>
+
+        <!-- Python 代码示例 -->
+        <section class="modal-section">
+          <div class="code-head">
+            <h3>Python 代码示例（<code id="modalCodeFile">qtmath</code>）</h3>
+            <button type="button" class="btn btn-sm btn-ghost" id="copyCodeBtn">复制代码</button>
+          </div>
+          <pre class="code-block"><code id="modalCode"></code></pre>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- AI 导师提示词模态框 -->
+  <dialog id="tutorDialog" class="modal modal-narrow" closedby="any" aria-labelledby="tutorModalTitle">
+    <div class="modal-shell">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <div class="modal-crumbs">
+            <span class="badge badge-gold">AI 导师模式</span>
+            <span class="modal-level-name">data/tutor-prompt.txt</span>
+          </div>
+          <h2 id="tutorModalTitle" class="modal-title">一键开启专属量化数学私教</h2>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="btn btn-gold btn-sm" id="copyTutorBtn">一键复制提示词</button>
+          <button type="button" class="icon-btn" id="tutorCloseBtn" aria-label="关闭窗口">×</button>
+        </div>
+      </header>
+      <div class="modal-body">
+        <p class="prose">将下方完整提示词粘贴到 ChatGPT、Claude、Gemini 或 Grok 中，AI 会根据你的目标岗位逐关教学、拆解算例并进行模拟面试批改。</p>
+        <pre class="code-block tutor-pre"><code id="tutorPromptCode"></code></pre>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="calculators.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

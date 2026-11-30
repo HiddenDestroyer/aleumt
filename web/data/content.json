@@ -1,0 +1,1899 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "name": "概率论",
+      "tagline": "不确定性的语言",
+      "tools": "numpy, scipy.stats",
+      "who_needs": "量化研究员（第 1、2、5、10 关）、量化开发工程师（第 1 至 3、9 关）、量化交易员（第 1、7、8、9 关）、风险量化分析师（第 2、3、5、8 关）。所有人都是从这里起步的。",
+      "code_file": "qtmath/level01_probability.py",
+      "doc_path": "levels/01-probability/README.md",
+      "formulas": [
+        {
+          "id": "1.1",
+          "level": 1,
+          "name": "贝叶斯定理",
+          "formula": "P(A | B) = P(B | A) P(A) / P(B)",
+          "means": "当新证据到来时，更新先验信念。",
+          "pays": "在重大新闻公布后，更新市场状态发生切换的概率。",
+          "interview": "检测准确率 99%，人群患病率 1%。你检测呈阳性：P(患病) = 50%。",
+          "latex": "P(A \\mid B) = \\frac{P(B \\mid A)\\ P(A)}{P(B)}",
+          "means_full": "当新证据出现时，更新原有的判断（信念）。",
+          "pays_full": "在一条新闻公布后，更新市场状态（Regime）发生切换的概率。\n\n计算示例：假设市场状态发生切换的先验概率为 10%。当状态确实切换时，出现利空新闻的概率是 80%；未切换时，出现利空新闻的概率是 20%。\n1. 出现新闻且状态切换的概率：0.8 × 0.10 = 0.08。\n2. 出现新闻但状态未切换的概率：0.2 × 0.90 = 0.18。\n3. 出现该新闻的总概率：0.08 + 0.18 = 0.26。\n4. 更新后的后验概率：0.08 / 0.26 = 0.31。状态切换的概率从 10% 上升到了 31%。",
+          "interview_q": "某种检测的准确率为 99%，人群中有 1% 的人患病。你检测结果为阳性，实际患病的概率 P(患病) 是多少？",
+          "interview_a": "假设有 10,000 人。\n1. 患病者：1% = 100 人。检测能检出其中 99%：99 例真阳性。\n2. 健康者：9,900 人。检测会误判其中 1%：99 例假阳性。\n3. 阳性总人数：99 + 99 = 198 人。\n4. P(患病 | 阳性) = 99 / 198 = **50%**。\n\n用公式计算完全一致：0.99 × 0.01 / (0.99 × 0.01 + 0.01 × 0.99) = 0.0099 / 0.0198 = 0.5。",
+          "code": "from qtmath.level01_probability import bayes_posterior\n\nprint(bayes_posterior(prior=0.01, p_pos_given_a=0.99, p_pos_given_not_a=0.01))\n# 0.5\nprint(round(bayes_posterior(0.10, 0.80, 0.20), 2))\n# 0.31",
+          "calculator": {
+            "title": "贝叶斯后验概率计算",
+            "fn_label": "qtmath.probability.bayes_posterior",
+            "fields": [
+              {
+                "name": "prior",
+                "label": "先验概率 P(A)",
+                "default": 0.1,
+                "step": 0.01,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "name": "p_pos_given_a",
+                "label": "真阳性率 P(+|A)",
+                "default": 0.8,
+                "step": 0.01,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "name": "p_pos_given_not_a",
+                "label": "假阳性率 P(+|¬A)",
+                "default": 0.2,
+                "step": 0.01,
+                "min": 0,
+                "max": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "1.2",
+          "level": 1,
+          "name": "期望的线性性质",
+          "formula": "E[X + Y] = E[X] + E[Y]",
+          "means": "总和的期望等于期望的总和，即使变量之间并不独立。",
+          "pays": "整个交易账簿的预期盈亏 = 各笔持仓预期盈亏之和。",
+          "interview": "随机洗牌 n 张扑克：期望落回原位置的牌数 = 1。",
+          "latex": "E[X + Y] = E[X] + E[Y]",
+          "means_full": "和的平均值等于平均值的和，即使两个随机变量彼此相关也依然成立。",
+          "pays_full": "整个交易账簿的预期盈亏（P&L）= 每个头寸预期盈亏的总和。\n\n计算示例：一个账簿持有 1 手 A（预期盈亏 100）和 2 手 B（每手预期盈亏 50）。\n1. A：1 × 100 = 100。\n2. B：2 × 50 = 100。\n3. 整个账簿：100 + 100 = 200。\n4. 无论 A 和 B 是否联动，平均值的和永远等于和的平均值。",
+          "interview_q": "将 n 张牌随机洗匀，期望有多少张牌恰好落在自己原本的位置上？",
+          "interview_a": "1. 为每张牌设一个示性变量：落在原位置记为 1，否则记为 0。\n2. 每张牌回到原位置的概率都是 1/n，因此其示性变量的期望为 1/n。\n3. 这些示性变量彼此相关，但期望的线性性质并不要求独立性。\n4. 对全部 n 张牌求和：n × 1/n = **1**。对任意 n 都成立。",
+          "code": "from qtmath.level01_probability import expected_fixed_points, expected_portfolio_pnl\n\nprint(expected_fixed_points(52))\n# 1.0\nprint(expected_portfolio_pnl([1, 2], [100.0, 50.0]))\n# 200.0",
+          "calculator": null
+        },
+        {
+          "id": "1.3",
+          "level": 1,
+          "name": "方差",
+          "formula": "Var(X) = E[X²] - (E[X])²",
+          "means": "衡量结果围绕均值分散的程度。",
+          "pays": "Var(X + Y) = Var X + Var Y + 2 Cov(X, Y) 正是分散投资生效的原因。",
+          "interview": "掷一次均匀骰子的方差 = 35/12 = 2.92。",
+          "latex": "\\mathrm{Var}(X) = E[X^2] - \\left(E[X]\\right)^2",
+          "means_full": "衡量结果围绕平均值分散的程度。",
+          "pays_full": "$\\mathrm{Var}(X+Y) = \\mathrm{Var}\\ X + \\mathrm{Var}\\ Y + 2\\ \\mathrm{Cov}(X,Y)$ 正是分散投资（多元化）有效的数学原理。\n\n计算示例：两个资产的方差均为 0.04（波动率 20%），协方差为 0.02（相关系数 0.5），各配置一半权重。\n1. 直接相加的方差：0.04 + 0.04 + 2 × 0.02 = 0.12。\n2. 各占一半权重时，方差缩放为 0.5 × 0.5 = 0.25 倍：0.25 × 0.12 = 0.03。\n3. 组合波动率：0.03 开平方 = 17.3%，低于单一资产 20% 的波动率。\n4. 如果协方差为 0，组合波动率会降到 14.1%。相关性越低，风险降低越多。",
+          "interview_q": "掷一次均匀六面骰子的方差是多少？",
+          "interview_a": "1. E[X] = (1+2+3+4+5+6) / 6 = 3.5。\n2. E[X²] = (1+4+9+16+25+36) / 6 = 91/6 = 15.1667。\n3. Var = 91/6 - 3.5² = 15.1667 - 12.25 = 2.9167 = **35/12，约 2.92**。",
+          "code": "from qtmath.level01_probability import variance, variance_of_sum\n\nprint(round(variance([1, 2, 3, 4, 5, 6]), 2))\n# 2.92\nprint(round((0.25 * variance_of_sum(0.04, 0.04, 0.02)) ** 0.5, 3))\n# 0.173",
+          "calculator": {
+            "title": "两随机变量之和的方差",
+            "fn_label": "qtmath.probability.variance_of_sum",
+            "fields": [
+              {
+                "name": "var_x",
+                "label": "Var(X)",
+                "default": 0.04,
+                "step": 0.005,
+                "min": 0
+              },
+              {
+                "name": "var_y",
+                "label": "Var(Y)",
+                "default": 0.04,
+                "step": 0.005,
+                "min": 0
+              },
+              {
+                "name": "cov_xy",
+                "label": "Cov(X, Y)",
+                "default": 0.02,
+                "step": 0.005
+              }
+            ]
+          }
+        },
+        {
+          "id": "1.4",
+          "level": 1,
+          "name": "全期望公式",
+          "formula": "E[X] = E[ E[X | Y] ]",
+          "means": "按各情景的发生概率，对不同情景下的条件期望加权平均。",
+          "pays": "通过对不同市场状态下的交易收益加权来为交易定价。",
+          "interview": "掷骰子直到首次出现 6 点的期望次数 = 6。",
+          "latex": "E[X] = E\\big[\\ E[X \\mid Y]\\ \\big] = \\sum_y P(Y=y)\\ E[X \\mid Y=y]",
+          "means_full": "按每种情景发生的概率加权，计算所有情景下的平均结果。",
+          "pays_full": "对不同市场状态下的交易收益按状态概率加权，为交易定价。\n\n计算示例：一笔交易在平稳市场（概率 70%）赚 +10，在承压市场（概率 30%）亏 20。\n1. 平稳市场：0.7 × 10 = 7。\n2. 承压市场：0.3 × (-20) = -6。\n3. 预期收益：7 - 6 = 1。",
+          "interview_q": "掷一颗均匀骰子，期望掷多少次才能第一次掷出 6？",
+          "interview_a": "设答案为 E，按第一次掷出的结果做条件分解。\n1. 有 1/6 的概率直接掷出 6，共用了 1 次。\n2. 有 5/6 的概率没掷出 6，已经用了 1 次且从头再来，总期望为 1 + E。\n3. E = 1/6 × 1 + 5/6 × (1 + E) = 1 + 5/6 E。\n4. 解得 E/6 = 1，即 E = **6**。一般地，成功概率为 p 时答案为 1/p。",
+          "code": "from qtmath.level01_probability import expected_trials_until_success, total_expectation\n\nprint(expected_trials_until_success(1 / 6))\n# 6.0\nprint(total_expectation([0.7, 0.3], [10, -20]))\n# 1.0",
+          "calculator": null
+        },
+        {
+          "id": "1.5",
+          "level": 1,
+          "name": "核心概率分布",
+          "formula": "几何分布 E = 1/p · 泊松分布 P(k) = λᵏ e^(-λ) / k! · 正态分布 68/95/99.7",
+          "means": "随机现象最常呈现的分布形态。",
+          "pays": "泊松分布用于建模订单到达；正态分布用于近似收益率，但真实收益率尾部更厚。",
+          "interview": "掷骰子集齐全部 6 个点数所需的期望次数 = 14.7。",
+          "latex": "\\text{Geometric: } E = \\frac{1}{p} \\qquad \\text{Poisson: } P(k) = \\frac{\\lambda^k e^{-\\lambda}}{k!} \\qquad \\text{Normal: } 68\\% \\ /\\  95\\% \\ /\\  99.7\\%",
+          "means_full": "随机性在现实中最常见的几种分布形态（几何分布、泊松分布、正态分布）。",
+          "pays_full": "泊松分布用于刻画订单到达；正态分布常用于收益率建模，但真实市场收益率具有更厚的尾部（肥尾）。\n\n计算示例：订单平均每秒到达 3 笔（泊松分布，λ = 3）。\n1. 1 秒内恰好到达 2 笔订单的概率：3² × e^-3 / 2 = 9 × 0.0498 / 2 = 0.224。\n2. 至多到达 2 笔的概率：P(0) + P(1) + P(2) = 0.0498 + 0.1494 + 0.2240 = 0.423。\n3. 对于收益率，正态分布认为 99.7% 的交易日落在 3 倍标准差以内，但真实市场突破这一区间的频率远高于正态分布的预测。",
+          "interview_q": "掷一颗均匀骰子，期望掷多少次才能把 6 个面全部见过一遍？",
+          "interview_a": "经典的“集券商问题”（Coupon collector）。逐个等待每个新面出现：\n1. 第 1 个新面：p = 6/6，期望等待 1 次。\n2. 第 2 个新面：p = 5/6，期望等待 6/5 = 1.2 次。\n3. 第 3 个：6/4 = 1.5；第 4 个：6/3 = 2；第 5 个：6/2 = 3；第 6 个：6/1 = 6。\n4. 总计：1 + 1.2 + 1.5 + 2 + 3 + 6 = **14.7**。等价于 6 × (1 + 1/2 + 1/3 + 1/4 + 1/5 + 1/6)。",
+          "code": "from qtmath.level01_probability import coupon_collector_expectation, poisson_pmf, normal_coverage\n\nprint(round(coupon_collector_expectation(6), 1))\n# 14.7\nprint(round(poisson_pmf(2, 3.0), 3), [round(normal_coverage(k), 3) for k in (1, 2, 3)])\n# 0.224 [0.683, 0.954, 0.997]",
+          "calculator": {
+            "title": "泊松分布（订单到达概率）",
+            "fn_label": "qtmath.probability.poisson_pmf / poisson_cdf",
+            "fields": [
+              {
+                "name": "lam",
+                "label": "平均到达率 λ",
+                "default": 5,
+                "step": 0.5,
+                "min": 0.01
+              },
+              {
+                "name": "k",
+                "label": "到达次数 k",
+                "default": 3,
+                "step": 1,
+                "min": 0,
+                "integer": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "name": "统计学",
+      "tagline": "是真的规律，还是噪音？",
+      "tools": "statsmodels, scipy",
+      "who_needs": "量化研究员、风险量化分析师。",
+      "code_file": "qtmath/level02_statistics.py",
+      "doc_path": "levels/02-statistics/README.md",
+      "formulas": [
+        {
+          "id": "2.1",
+          "level": 2,
+          "name": "标准误",
+          "formula": "SE = σ / √n",
+          "means": "衡量样本均值的估计不确定性有多大。",
+          "pays": "判断你的平均单笔交易收益是否真的大于零。",
+          "interview": "要想将估计误差减半，需要 4 倍的数据量。",
+          "latex": "SE = \\frac{\\sigma}{\\sqrt{n}}",
+          "means_full": "衡量一个平均值的估计有多不确定。",
+          "pays_full": "帮你判断策略的平均单笔收益是不是真的大于零。\n\n计算示例：一个交易机器人平均每笔赚 0.2%，单笔收益的标准差为 2%。交易 100 笔后：\n\n1. $SE = 0.02 / \\sqrt{100}$\n2. $SE = 0.02 / 10 = 0.002$，即 0.2%。\n3. 均值（0.2%）距离零仅有 1 个标准误，目前还不足以令人信服。",
+          "interview_q": "要把标准误减半，需要多少倍的数据量？",
+          "interview_a": "需要 4 倍数据。因为 $SE \\propto 1/\\sqrt{n}$，要得到 $SE/2$ 就需要 $\\sqrt{n'} = 2\\sqrt{n}$，即 $n' = 4n$。当 $\\sigma = 0.02$ 时：$n = 100$ 得到 0.002，$n = 400$ 得到 0.001。",
+          "code": "from qtmath.level02_statistics import standard_error\n\nprint(standard_error(0.02, 100))  # 0.002\nprint(standard_error(0.02, 400))  # 0.001（4 倍数据，误差减半）",
+          "calculator": {
+            "title": "样本均值标准误",
+            "fn_label": "qtmath.statistics.standard_error",
+            "fields": [
+              {
+                "name": "sigma",
+                "label": "单次标准差 σ",
+                "default": 100,
+                "step": 5,
+                "min": 0
+              },
+              {
+                "name": "n",
+                "label": "样本数量 n",
+                "default": 100,
+                "step": 10,
+                "min": 1,
+                "integer": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "2.2",
+          "level": 2,
+          "name": "夏普比率的 t 统计量",
+          "formula": "t ≈ SR × √T",
+          "means": "收益序列的信噪比（SR 与 T 须使用相同的时间周期单位）。",
+          "pays": "月度夏普 0.2、持续 36 个月，t = 1.2，不具有统计显著性。",
+          "interview": "年化夏普 1、持续 4 年：t = 2，刚好处于显著性边缘。",
+          "latex": "t \\approx SR \\times \\sqrt{T}",
+          "means_full": "收益率序列的信噪比。注意 SR 和 T 必须采用相同的时间周期单位。",
+          "pays_full": "36 个月里月度夏普比率 SR 为 0.2，对应 t = 1.2，在统计上并不显著。\n\n计算示例：\n\n1. $\\sqrt{36} = 6$\n2. $t = 0.2 \\times 6 = 1.2$\n3. 常用门槛是 $|t| > 2$，因此 1.2 还不够。",
+          "interview_q": "4 年的年化夏普比率为 1，t 统计量是多少？",
+          "interview_a": "$t = 1 \\times \\sqrt{4} = 2$。刚刚卡在常用门槛上，还算不上强有力的证据。若年化夏普比率只有 0.5，要达到 $t = 2$ 则需要 $T = (2/0.5)^2 = 16$ 年。",
+          "code": "from qtmath.level02_statistics import sharpe_t_stat\n\nprint(sharpe_t_stat(0.2, 36))  # 1.2\nprint(sharpe_t_stat(1.0, 4))   # 2.0",
+          "calculator": {
+            "title": "夏普比率 t 统计量与 p 值",
+            "fn_label": "qtmath.statistics.sharpe_t_stat / sharpe_p_value",
+            "fields": [
+              {
+                "name": "sharpe",
+                "label": "周期夏普比率 SR",
+                "default": 0.2,
+                "step": 0.05
+              },
+              {
+                "name": "periods",
+                "label": "周期数量 T（与 SR 同单位）",
+                "default": 36,
+                "step": 1,
+                "min": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "2.3",
+          "level": 2,
+          "name": "最小二乘回归 (OLS)",
+          "formula": "β = (XᵀX)⁻¹ Xᵀ y",
+          "means": "最佳线性拟合权重。一元回归时：β = Cov(x, y) / Var(x)。",
+          "pays": "用于计算对冲比率、因子敞口与信号权重。",
+          "interview": "从零推导一元回归斜率 β 的解析公式。",
+          "latex": "\\beta = (X^{\\top} X)^{-1} X^{\\top} y",
+          "means_full": "最佳拟合的线性权重。",
+          "pays_full": "用于计算对冲比例、因子暴露以及信号权重。\n\n计算示例：给定 $x = [1,2,3,4,5]$ 和 $y = [2,4,5,4,5]$：\n\n1. 均值：$\\bar{x} = 3$，$\\bar{y} = 4$。\n2. $\\sum (x - \\bar{x})(y - \\bar{y}) = 6$。\n3. $\\sum (x - \\bar{x})^2 = 10$。\n4. $\\beta = 6 / 10 = 0.6$。要对冲 1 单位的 $y$，需要配置 0.6 单位的 $x$。",
+          "interview_q": "从零推导一元回归的 $\\beta$ 公式。",
+          "interview_a": "最小化平方误差 $S(a, b) = \\sum (y_i - a - b x_i)^2$。\n\n1. 令 $\\partial S / \\partial a = 0$，得 $a = \\bar{y} - b \\bar{x}$。\n2. 令 $\\partial S / \\partial b = 0$，得 $\\sum x_i (y_i - a - b x_i) = 0$。\n3. 代入 $a$，化简得 $\\sum (x_i - \\bar{x})(y_i - \\bar{y}) = b \\sum (x_i - \\bar{x})^2$。\n4. 因此 $b = \\mathrm{Cov}(x, y) / \\mathrm{Var}(x)$。",
+          "code": "from qtmath.level02_statistics import ols_beta_one_variable\n\nx = [1, 2, 3, 4, 5]\ny = [2, 4, 5, 4, 5]\nprint(round(ols_beta_one_variable(x, y), 2))  # 0.6",
+          "calculator": null
+        },
+        {
+          "id": "2.4",
+          "level": 2,
+          "name": "相关系数与 R²",
+          "formula": "ρ = Cov(X, Y) / (σₓ σy) · R² = 1 - SSᵣₑₛ / SSₜₒₜ",
+          "means": "衡量两个序列协同波动的紧密程度，以及模型能解释多少方差。",
+          "pays": "在金融市场中，极小的 R² 也可能代表真实且可交易的策略优势。",
+          "interview": "若 X 关于 0 对称，则 Corr(X, X²) = 0，但二者并不独立。",
+          "latex": "\\rho = \\frac{\\mathrm{Cov}(X, Y)}{\\sigma_X \\  \\sigma_Y}\n\\qquad\nR^2 = 1 - \\frac{SS_{res}}{SS_{tot}}",
+          "means_full": "衡量两个序列联动有多紧密，以及模型解释了多少方差。",
+          "pays_full": "在金融市场中，极小的 R² 也可能是真实且可交易的统计优势（edge）。\n\n计算示例：一个信号能解释日收益率 1% 的方差，即 $R^2 = 0.01$、$\\rho = 0.1$。表面看很弱，但如果它是真实存在的，并在大量交易中持续重复，依然可以构成微小而稳定的盈利优势。要用标准误（2.1）来检验，而不是靠肉眼拍脑袋判断。",
+          "interview_q": "X 关于 0 对称，Corr(X, X²) 是多少？它们相互独立吗？",
+          "interview_a": "Corr(X, X²) = 0，但它们并不独立。\n\n1. $\\mathrm{Cov}(X, X^2) = E[X^3] - E[X]\\ E[X^2]$。\n2. X 关于 0 对称，因此 $E[X] = 0$ 且 $E[X^3] = 0$。\n3. 所以协方差为 0，相关系数也为 0。\n4. 但只要知道 X，就能完全确定 X²。相关系数只能捕捉线性关系。",
+          "code": "import numpy as np\nfrom qtmath.level02_statistics import correlation\n\nx = np.array([-2, -1, 0, 1, 2.0])\nprint(correlation(x, x**2))  # 0.0",
+          "calculator": null
+        },
+        {
+          "id": "2.5",
+          "level": 2,
+          "name": "多重检验",
+          "formula": "P(至少 1 次伪胜出) = 1 - (1 - α)ᴺ",
+          "means": "测试足够多的策略想法，总会有一些仅凭运气通过检验。",
+          "pays": "在 5% 显著性水平下做 20 次检验，至少出现 1 个伪胜者的概率高达 64%。",
+          "interview": "为什么你挑出来的最佳回测结果往往被高估了？",
+          "latex": "P(\\geq 1 \\text{ false win}) = 1 - (1 - \\alpha)^{N}",
+          "means_full": "尝试的想法足够多，总有一些会靠运气过关。",
+          "pays_full": "在 5% 显著性水平下做 20 次检验，至少出现 1 个虚假优胜策略的概率高达 64%。懂得这一点，能避免你去实盘交易一个“碰巧走运”的回测。\n\n计算示例：\n\n1. 单次检验不出现误报的概率：$1 - 0.05 = 0.95$。\n2. 全部 20 次检验都无误报的概率：$0.95^{20} \\approx 0.358$。\n3. 至少出现 1 个虚假优胜者的概率：$1 - 0.358 = 0.642$，约 64%。",
+          "interview_q": "为什么你跑出来最好的回测结果往往被高估了？",
+          "interview_a": "因为你是从一大堆策略里专门挑出表现最好的那一个。即使所有想法本身都毫无价值，N 个带噪音结果里的最大值也会天然向上偏。在 5% 水平下做 20 次检验，期望就会出现 $20 \\times 0.05 = 1$ 个虚假优胜者。解决办法：完整记录自己做过的每一次检验；提高显著性门槛，如使用 Bonferroni 校正（$\\alpha / N$，此处为 0.25%）；并在搜索过程从未碰过的样本外数据上做验证。",
+          "code": "from qtmath.level02_statistics import prob_at_least_one_false_win\n\nprint(round(prob_at_least_one_false_win(20, 0.05), 2))  # 0.64",
+          "calculator": {
+            "title": "多重检验伪胜出概率",
+            "fn_label": "qtmath.statistics.prob_at_least_one_false_win",
+            "fields": [
+              {
+                "name": "n_tests",
+                "label": "回测/检验次数 N",
+                "default": 20,
+                "step": 1,
+                "min": 1,
+                "integer": true
+              },
+              {
+                "name": "alpha",
+                "label": "单次显著性水平 α",
+                "default": 0.05,
+                "step": 0.01,
+                "min": 0.0001,
+                "max": 0.99
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "name": "线性代数",
+      "tagline": "万物如何联动",
+      "tools": "numpy.linalg, scikit-learn",
+      "who_needs": "量化研究员（第 1、2、5、10 关）、量化开发工程师（第 1 至 3、9 关）、量化交易员（第 1、7、8、9 关）、风险量化分析师（第 2、3、5、8 关）。",
+      "code_file": "qtmath/level03_linear_algebra.py",
+      "doc_path": "levels/03-linear-algebra/README.md",
+      "formulas": [
+        {
+          "id": "3.1",
+          "level": 3,
+          "name": "协方差矩阵",
+          "formula": "Σᵢⱼ = Cov(rᵢ, rⱼ)",
+          "means": "一张记录任意两个资产之间联动关系的矩阵表。",
+          "pays": "几乎所有投资组合优化模型与风险模型的核心输入。",
+          "interview": "为什么协方差矩阵 Σ 必须是半正定的？",
+          "latex": "\\Sigma_{ij} = \\mathrm{Cov}(r_i, r_j)",
+          "means_full": "一张记录每对资产如何联动的表格。对角线上是各资产自身的方差，非对角线元素则是两两资产之间的协方差。",
+          "pays_full": "它是所有投资组合模型和风险模型的输入基础。糟糕的 Σ 会直接导致糟糕的权重和失真的风险数字。\n\n计算步骤：将收益率排成一张表，每行代表一天，每列代表一个资产；每列减去各自的均值；用该矩阵的转置乘以矩阵本身；再除以 T - 1。",
+          "interview_q": "为什么 Σ 必须是半正定矩阵？",
+          "interview_a": "对于任意权重向量 w，标量 wᵀΣw 就是该投资组合的方差。方差不可能为负，所以对所有 w 都有 wᵀΣw ≥ 0——这正是半正定矩阵的定义。换用特征值表述就是：Σ 的所有特征值都 ≥ 0。如果一个“协方差矩阵”存在负特征值，就意味着你能构造出一个“负风险”的投资组合。",
+          "code": "import numpy as np\nfrom qtmath.level03_linear_algebra import covariance_matrix, is_positive_semidefinite\n\nreturns = np.random.default_rng(2).normal(size=(50, 6))   # 50 天，6 个资产\nsigma = covariance_matrix(returns)\nprint(sigma.shape)                    # (6, 6)\nprint(is_positive_semidefinite(sigma))  # True",
+          "calculator": null
+        },
+        {
+          "id": "3.2",
+          "level": 3,
+          "name": "组合方差",
+          "formula": "σₚ² = wᵀ Σ w",
+          "means": "由资产权重向量和协方差矩阵 Σ 计算出投资组合的总风险。",
+          "pays": "2 个资产、波动率各 20%、ρ = 0.5、各占 50%：组合波动率 = 17.3%。",
+          "interview": "什么时候加入一个新资产可以降低组合风险？当 ρ < 1 时。",
+          "latex": "\\sigma_p^2 = w^\\top \\Sigma \\  w",
+          "means_full": "根据资产权重与协方差矩阵 Σ 计算投资组合的总风险。",
+          "pays_full": "2 个资产，波动率均为 20%，相关系数 ρ = 0.5，按 50/50 配权，组合波动率为 17.3%。\n\n计算示例：\n\n1. 两者的协方差：0.5 × 0.20 × 0.20 = 0.02。\n2. Σ = [[0.04, 0.02], [0.02, 0.04]]。\n3. wᵀΣw = 0.5² × 0.04 + 0.5² × 0.04 + 2 × 0.5 × 0.5 × 0.02 = 0.01 + 0.01 + 0.01 = 0.03。\n4. √0.03 = 0.1732，即 17.3%。\n\n单个资产各自的波动率都是 20%，混在一起后降到了 17.3%。资产本身没变，风险却下降了。",
+          "interview_q": "什么条件下加入新资产能够降低组合风险？",
+          "interview_a": "只要 ρ < 1 即可。取两个波动率同为 σ 的资产并按 50/50 配置，组合波动率为 σ × √((1 + ρ) / 2)。当 ρ = 1 时结果仍为 σ，没有任何分散收益；ρ = 0.5 时为 0.866σ；ρ = 0 时为 0.707σ；ρ = -1 时风险降为 0。交叉项 2 w₁ w₂ ρ σ₁ σ₂ 是相关系数唯一发挥作用的地方，因此只要 ρ 小于 1，组合波动率就会低于各资产波动率的加权平均。",
+          "code": "from qtmath.level03_linear_algebra import covariance_from_vols_corr, portfolio_volatility\n\nsigma = covariance_from_vols_corr([0.2, 0.2], [[1, 0.5], [0.5, 1]])\nvol = portfolio_volatility([0.5, 0.5], sigma)\nprint(round(vol, 3))   # 0.173",
+          "calculator": {
+            "title": "两资产组合波动率",
+            "fn_label": "qtmath.linear_algebra.two_asset_volatility",
+            "fields": [
+              {
+                "name": "w1",
+                "label": "资产 1 权重 w₁",
+                "default": 0.5,
+                "step": 0.05,
+                "min": 0,
+                "max": 1
+              },
+              {
+                "name": "vol1",
+                "label": "资产 1 波动率 σ₁",
+                "default": 0.2,
+                "step": 0.01,
+                "min": 0
+              },
+              {
+                "name": "vol2",
+                "label": "资产 2 波动率 σ₂",
+                "default": 0.2,
+                "step": 0.01,
+                "min": 0
+              },
+              {
+                "name": "rho",
+                "label": "相关系数 ρ",
+                "default": 0.5,
+                "step": 0.05,
+                "min": -1,
+                "max": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "3.3",
+          "level": 3,
+          "name": "特征值与主成分分析 (PCA)",
+          "formula": "Σ = Q Λ Qᵀ · 占比 = λₖ / Σλ",
+          "means": "从大量序列中提取背后起主导作用的少数隐含驱动因子。",
+          "pays": "股票市场的第一主成分近似大盘因子；收益率曲线的前三主成分是水平、斜率和曲率。",
+          "interview": "股票池的第一主成分代表什么含义？",
+          "latex": "\\Sigma = Q \\Lambda Q^\\top, \\qquad \\text{share}_k = \\frac{\\lambda_k}{\\sum_i \\lambda_i}",
+          "means_full": "从众多序列背后找出少数几个隐藏驱动因子。每个特征向量代表一个驱动因子，对应的特征值表示它解释了多少方差。",
+          "pays_full": "股票市场的第一主成分大致对应“大盘”；收益率曲线的前三个主成分分别是水平（level）、斜率（slope）和曲率（curvature）。你可以直接对冲或交易这几个核心因子，而无需面对成百上千条序列。\n\n计算示例：假设有 10 只股票，任意两只之间的相关系数均为 0.5：\n\n1. 最大特征值 λ₁ = 1 + (10 - 1) × 0.5 = 5.5。\n2. 所有特征值之和等于矩阵的迹（trace），即 10。\n3. 方差解释占比 = 5.5 / 10 = 55%。\n4. 对应的特征向量对每只股票赋予相同权重，这就是“市场因子”。",
+          "interview_q": "股票池的第一主成分代表什么含义？",
+          "interview_a": "它代表所有股票同向波动最强的那个方向。在股票池中，第一主成分的所有载荷通常符号相同，近似一个等权篮子，也就是“市场因子”。它的方差占比说明仅用这一个“大盘”因子就能解释总方差的多大比例。在 10 只股票、两两 ρ = 0.5 的例子中，这一比例是 5.5 / 10 = 55%。后续主成分则对应价差、行业和风格暴露，并且彼此与第一主成分正交。",
+          "code": "import numpy as np\nfrom qtmath.level03_linear_algebra import pca_components\n\nn = 10\ncorr = np.full((n, n), 0.5) + 0.5 * np.eye(n)\nshares, loadings = pca_components(corr, k=1)\nprint(round(float(shares[0]), 2))   # 0.55",
+          "calculator": null
+        },
+        {
+          "id": "3.4",
+          "level": 3,
+          "name": "矩阵求逆与条件数",
+          "formula": "κ = λₘₐₓ / λₘᵢₙ",
+          "means": "条件数 κ 越大，Σ⁻¹ 对微小估计误差的放大效应越剧烈。",
+          "pays": "解释了为什么原始均值-方差优化器在有噪声的数据上权重会剧烈爆炸。",
+          "interview": "为什么面对 500 只股票时，你的组合优化器会变得极不稳定？",
+          "latex": "\\kappa = \\frac{\\lambda_{\\max}}{\\lambda_{\\min}}",
+          "means_full": "κ 很大意味着 Σ⁻¹ 会剧烈放大微小误差，数据中的噪音大约会被放大 κ 倍。",
+          "pays_full": "这解释了为什么原始优化器在带噪音的数据上会算出极端爆炸的权重。信任任何优化器结果前，先检查 κ。\n\n计算示例：两个单位方差的资产，相关系数为 0.99。\n\n1. 两个特征值分别为 1 + 0.99 = 1.99 和 1 - 0.99 = 0.01。\n2. κ = 1.99 / 0.01 = 199。\n3. 输入数据中 1% 的误差，可能在权重上被放大成约 199% 的误差。",
+          "interview_q": "为什么面对 500 个资产时，组合优化器会极不稳定？",
+          "interview_a": "假设资产数 N = 500，而历史样本只有 T = 250 天，此时样本协方差矩阵 Σ 的秩最多只有 T - 1 = 249，至少有 251 个特征值为 0，导致 κ 无穷大、Σ 根本不可逆。即便 T 略大于 N，最小的一批特征值也极其微小且充满噪音，κ 仍然巨大。优化器需要计算 Σ⁻¹，结果恰好会在那些纯属噪音的方向上配置巨大的多空仓位。解决办法：增加样本数据、减少资产数量、改用因子模型，或者做协方差收缩（3.5）。",
+          "code": "from qtmath.level03_linear_algebra import condition_number, min_variance_weights\n\nsigma = [[1, 0.99], [0.99, 1]]\nprint(round(condition_number(sigma), 1))   # 199.0\n\nnasty = [[0.04, 0.0419], [0.0419, 0.0441]]\nprint(min_variance_weights(nasty).round(1))  # [ 7.3 -6.3]",
+          "calculator": null
+        },
+        {
+          "id": "3.5",
+          "level": 3,
+          "name": "收缩估计 (Shrinkage)",
+          "formula": "Σ̂ = δ F + (1 - δ) S",
+          "means": "将噪声较大的样本协方差矩阵 S 与结构简单的目标矩阵 F 加权混合（Ledoit-Wolf）。",
+          "pays": "得到更稳健的组合权重与更可靠的风险估计。",
+          "interview": "请解释偏差-方差权衡（bias-variance trade-off）。",
+          "latex": "\\hat{\\Sigma} = \\delta F + (1 - \\delta) S",
+          "means_full": "将带噪音的样本协方差矩阵 S 与一个简单的目标矩阵 F 加权混合（Ledoit-Wolf 收缩）。δ 表示你对简单目标矩阵的信任程度。",
+          "pays_full": "得到更稳健的组合权重和风险估计。\n\n计算示例：设 S = [[1, 0.8], [0.8, 1]]，F 为单位矩阵，δ = 0.5。\n\n1. 0.5 × F = [[0.5, 0], [0, 0.5]]。\n2. 0.5 × S = [[0.5, 0.4], [0.4, 0.5]]。\n3. 相加得 [[1, 0.4], [0.4, 1]]。相关系数从 0.8 收缩到了 0.4。",
+          "interview_q": "解释一下偏差-方差权衡（bias-variance trade-off）。",
+          "interview_a": "样本矩阵 S 是无偏的：从平均意义上看它等于真实值。但在样本有限时它的方差很高：换一批样本结果就会剧烈波动，且极端特征值被过度夸大。目标矩阵 F 是有偏的（忽略了部分真实结构），但几乎没有方差。把两者混合，是用一点点偏差换取方差的大幅下降。只要 δ 选得合理，总误差（偏差平方 + 方差）就会降低。Ledoit-Wolf 方法会根据数据自动确定最优 δ：资产越多、历史越短，δ 就越大。",
+          "code": "import numpy as np\nfrom qtmath.level03_linear_algebra import shrink_covariance\n\nS = np.array([[1.0, 0.8], [0.8, 1.0]])\nF = np.eye(2)\nprint(shrink_covariance(S, F, 0.5))\n# [[1.  0.4]\n#  [0.4 1. ]]",
+          "calculator": null
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "name": "微积分与最优化",
+      "tagline": "寻找最优决策",
+      "tools": "scipy.optimize, cvxpy",
+      "who_needs": "路线图将各岗位标注在第 1 至 3、5、7 至 10 关（量化研究员、量化开发工程师、量化交易员、风险量化分析师），而第 4 关是所有这些岗位共同的底层工具箱：每一次参数拟合、每一个投资组合构建、每一个模型训练，本质上都是最优化问题。",
+      "code_file": "qtmath/level04_calculus_optimization.py",
+      "doc_path": "levels/04-calculus-optimization/README.md",
+      "formulas": [
+        {
+          "id": "4.1",
+          "level": 4,
+          "name": "泰勒展开",
+          "formula": "f(x + h) ≈ f(x) + f′(x)h + ½ f″(x)h²",
+          "means": "用多项式在某一点附近局部近似任意光滑函数。",
+          "pays": "期权盈亏近似：P&L ≈ Δ·dS + ½Γ·dS² + Θ·dt。",
+          "interview": "心算估算 √101：大约为 10.05。",
+          "latex": "f(x+h) \\approx f(x) + f'(x)\\ h + \\tfrac{1}{2} f''(x)\\ h^2",
+          "means_full": "用多项式在某一点附近近似任意光滑函数。",
+          "pays_full": "期权盈亏（P&L）近似等于 Δ·dS + ½Γ·dS² + Θ·dt。计算示例：设 Δ = 0.5，Γ = 0.1，Θ = -0.02/天，标的变动 dS = 2 且过了一天：\n1. Delta 项：0.5 × 2 = 1.0\n2. Gamma 项：½ × 0.1 × 2² = 0.2\n3. Theta 项：-0.02 × 1 = -0.02\n4. 合计：1.0 + 0.2 - 0.02 = 1.18",
+          "interview_q": "心算估计 √101。",
+          "interview_a": "约 10.05。取 f(x) = √x，在 x = 100 处展开。此时 f = 10，f′ = 1/(2·10) = 0.05，h = 1。\nf(101) ≈ 10 + 0.05 × 1 = 10.05。加上二阶项 ½ × (-1/4000) × 1 = -0.000125，得 10.049875。真实值为 10.0498756。",
+          "code": "from qtmath.level04_calculus_optimization import sqrt_taylor, option_pnl_taylor\n\nprint(round(sqrt_taylor(101, 10), 2))              # 10.05\nprint(option_pnl_taylor(0.5, 0.1, -0.02, 2.0, 1))  # 1.18",
+          "calculator": {
+            "title": "期权盈亏泰勒二阶近似",
+            "fn_label": "qtmath.optimization.option_pnl_taylor",
+            "fields": [
+              {
+                "name": "delta",
+                "label": "Delta (Δ)",
+                "default": 0.64,
+                "step": 0.05
+              },
+              {
+                "name": "gamma",
+                "label": "Gamma (Γ)",
+                "default": 0.019,
+                "step": 0.005
+              },
+              {
+                "name": "theta",
+                "label": "年化 Theta (Θ)",
+                "default": -6.4,
+                "step": 0.5
+              },
+              {
+                "name": "d_s",
+                "label": "标的价格变动 dS",
+                "default": 2.0,
+                "step": 0.5
+              },
+              {
+                "name": "dt",
+                "label": "时间流逝 dt（年）",
+                "default": 0.004,
+                "step": 0.002,
+                "min": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "4.2",
+          "level": 4,
+          "name": "梯度下降",
+          "formula": "θ ← θ - η ∇L(θ)",
+          "means": "沿着误差下降最快的方向一步步迭代走下坡。",
+          "pays": "几乎所有机器学习模型训练的核心算法。",
+          "interview": "如果学习率 η 设得太大，会发生什么？迭代会发散。",
+          "latex": "\\theta \\leftarrow \\theta - \\eta\\ \\nabla L(\\theta)",
+          "means_full": "沿着误差下降的方向一步步往下走，不断迭代。",
+          "pays_full": "所有机器学习模型都是这样训练出来的。再好的信号模型，前提也是拟合过程能真正收敛。计算示例：设 L = θ²，则 ∇L = 2θ。取 η = 0.1，每一步都会把 θ 乘以 1 - 0.1 × 2 = 0.8。从 1 出发：0.8、0.64、0.512……逐步逼近 0。",
+          "interview_q": "如果学习率 η 设得太大，会发生什么？",
+          "interview_a": "会发散。对于 L = θ²，每步都会把 θ 乘以 (1 - 2η)。当 η = 1.5 时，乘数是 -2，于是 θ 依次变成 1、-2、4、-8、16、-32：每次都越过最小值，且离目标越来越远。只有当 |1 - 2η| < 1（即 0 < η < 1）时才会收敛。一般而言，收敛上限为 η < 2 / 曲率。",
+          "code": "from qtmath.level04_calculus_optimization import gradient_descent, gd_converges\n\ngrad = lambda t: 2 * t                               # L = theta^2\nprint(gradient_descent(grad, [1.0], 1.5, 5))         # [-32.]（发散）\nprint(gd_converges(1.5, 2.0), gd_converges(0.1, 2.0))  # False True",
+          "calculator": null
+        },
+        {
+          "id": "4.3",
+          "level": 4,
+          "name": "拉格朗日乘数法",
+          "formula": "∇f = λ ∇g",
+          "means": "在满足约束条件的前提下求解目标函数的最优值。",
+          "pays": "在给定风险上限或预算约束下最大化预期收益。",
+          "interview": "在 x + y = 10 的约束下最大化 xy：答案是 25。",
+          "latex": "\\nabla f = \\lambda\\ \\nabla g",
+          "means_full": "在满足约束条件的前提下求最优解。",
+          "pays_full": "在固定风险或预算约束下追求最大收益。计算示例：在 x + y = 10 的约束下最大化 xy。\n1. 设 f = xy，g = x + y，则 ∇f = (y, x)，∇g = (1, 1)。\n2. 由 ∇f = λ∇g 得 y = λ 且 x = λ，因此 x = y。\n3. 代入约束：2x = 10，得 x = y = 5。\n4. 最大值：5 × 5 = 25。",
+          "interview_q": "在 x + y = 10 的条件下，最大化 xy。",
+          "interview_a": "最大值为 25，在 x = y = 5 处取得。直接代入法结果相同：xy = x(10 - x)，求导得 10 - 2x = 0，解得 x = 5。",
+          "code": "from qtmath.level04_calculus_optimization import lagrange_max_product\n\nx, y, best = lagrange_max_product(10)\nprint(x, y, best)   # 5.0 5.0 25.0",
+          "calculator": {
+            "title": "约束乘积最大化（x + y = S）",
+            "fn_label": "qtmath.optimization.lagrange_max_product",
+            "fields": [
+              {
+                "name": "total",
+                "label": "约束总和 S = x + y",
+                "default": 10,
+                "step": 1,
+                "min": 0.01
+              }
+            ]
+          }
+        },
+        {
+          "id": "4.4",
+          "level": 4,
+          "name": "均值-方差权重",
+          "formula": "w* = (1/γ) Σ⁻¹ μ",
+          "means": "最优权重随预期收益上升而增加，随风险上升而缩减（马科维茨理论）。",
+          "pays": "现代投资组合构建的基石公式。",
+          "interview": "为什么均值-方差优化器会把大量仓位压在估计误差上？",
+          "latex": "w^* = \\frac{1}{\\gamma}\\ \\Sigma^{-1}\\mu",
+          "means_full": "权重随预期收益增大而提高，随风险增大而降低（马科维茨组合理论）。",
+          "pays_full": "它是现代投资组合构建的基石。计算示例：单一资产，预期收益 μ = 10%，波动率 20%（方差 0.04），风险厌恶系数 γ = 2：\n1. w = (1/2) × (1/0.04) × 0.10\n2. w = 0.5 × 25 × 0.10 = 1.25\n\nμ 越高权重越大，方差越高权重越小。`mean_variance_weights_budget` 借助拉格朗日乘数加入了“权重之和等于 1”的预算约束。",
+          "interview_q": "为什么均值-方差优化器会疯狂放大估计误差？",
+          "interview_a": "因为它把预期收益估计值 μ 乘上了 Σ⁻¹。当两个资产高度相关时，Σ⁻¹ 中的元素会非常大，导致 μ 的极微小变动演变成权重的剧烈跳动。举个例子：两个波动率 20%、相关系数 0.99、μ 均为 10% 的资产，各自最优权重约为 1.26；只要把其中一个的 μ 改成 10.1%，权重就会瞬间变成约 0.01 和 2.51。优化器会把 μ 里的噪音当成真正的阿尔法（edge）重仓押注。解决办法：收缩估计、加入权重约束、引入先验分布。",
+          "code": "import numpy as np\nfrom qtmath.level04_calculus_optimization import mean_variance_weights\n\nprint(mean_variance_weights([0.10], [[0.04]], gamma=2))   # [1.25]\ncov = np.array([[0.04, 0.0396], [0.0396, 0.04]])\nprint(mean_variance_weights([0.10, 0.101], cov).round(2))  # [0.01 2.51]",
+          "calculator": null
+        },
+        {
+          "id": "4.5",
+          "level": 4,
+          "name": "凸性与琴生不等式",
+          "formula": "对凸函数 f，有 E[f(X)] ≥ f(E[X])",
+          "means": "弯曲函数值的期望，不等于期望代入该函数的值。",
+          "pays": "波动率拖累：复利增长率 ≈ 均值 - σ²/2。10% 均值、20% 波动率时约 8%。",
+          "interview": "先涨 50% 再跌 50%：总计亏损 25%。",
+          "latex": "E[f(X)] \\ge f(E[X]) \\quad \\text{for convex } f",
+          "means_full": "弯曲函数的平均值，不等于平均值的函数值。",
+          "pays_full": "波动率拖累（volatility drag）：复利增长率 ≈ 算术均值 - σ²/2。若均值收益 10%、波动率 20%，实际复利增速约为 0.10 - 0.20²/2 = 0.10 - 0.02 = 0.08，即约 8%。策略的算术平均收益率会高估你账户真实的复利增长。",
+          "interview_q": "先涨 50%，再跌 50%，现在盈亏如何？",
+          "interview_a": "亏损 25%。1.5 × 0.5 = 0.75。两期算术平均收益率是 0%，但复利结果是 -25%。",
+          "code": "from qtmath.level04_calculus_optimization import volatility_drag_growth, round_trip_return\n\nprint(round(volatility_drag_growth(0.10, 0.20), 2))  # 0.08\nprint(round(round_trip_return(0.5, -0.5), 2))        # -0.25",
+          "calculator": {
+            "title": "波动率拖累与几何增长率",
+            "fn_label": "qtmath.optimization.volatility_drag_growth",
+            "fields": [
+              {
+                "name": "mean",
+                "label": "算术平均年化收益 μ",
+                "default": 0.1,
+                "step": 0.01
+              },
+              {
+                "name": "sigma",
+                "label": "年化波动率 σ",
+                "default": 0.2,
+                "step": 0.01,
+                "min": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "name": "时间序列",
+      "tagline": "市场有时是有记忆的",
+      "tools": "statsmodels, arch",
+      "who_needs": "量化研究员、风险量化分析师。",
+      "code_file": "qtmath/level05.py",
+      "doc_path": "levels/05-time-series/README.md",
+      "formulas": [
+        {
+          "id": "5.1",
+          "level": 5,
+          "name": "对数收益率",
+          "formula": "r = ln(Pₜ / Pₜ₋₁) · σyr = σday √252",
+          "means": "可以在时间维度上直接相加的收益率。",
+          "pays": "1% 的日波动率大约对应 15.9% 的年化波动率。",
+          "interview": "为什么量化中常用对数收益率，而不是简单收益率？",
+          "latex": "r_t = \\ln\\!\\left(\\frac{P_t}{P_{t-1}}\\right), \\qquad \\sigma_{\\text{yr}} = \\sigma_{\\text{day}}\\sqrt{252}",
+          "means_full": "可以在时间维度上直接相加的收益率。",
+          "pays_full": "1% 的日波动率大约等于 15.9% 的年化波动率。这是把不同策略统一到同一年度标尺上的标准方法。\n\n1. 日波动率：0.01。\n2. 一年约有 252 个交易日，乘以 $\\sqrt{252} \\approx 15.8745$。\n3. $0.01 \\times 15.8745 = 0.1587$，即约 15.9%/年。",
+          "interview_q": "为什么用对数收益率，而不用简单收益率？",
+          "interview_a": "对数收益率具有时间可加性：多日累计对数收益率就是每天对数收益率的直接求和，而简单收益率必须连乘。举个例子：先涨 10%，再跌回原点。对数收益率是 $+0.0953 - 0.0953 = 0$；简单收益率则是 $+10\\%$ 和 $-9.09\\%$，直接相加无法抵消。此外，对数收益率更接近对称分布，更便于按正态分布建模。对于微小涨跌幅，两者几乎相等。",
+          "code": "from qtmath.level05_time_series import log_returns, annualize_vol\n\nprint(log_returns([100, 101]))   # [0.00995033]\nprint(annualize_vol(0.01))       # 0.15874507866387544",
+          "calculator": {
+            "title": "日波动率年化换算",
+            "fn_label": "qtmath.time_series.annualize_vol",
+            "fields": [
+              {
+                "name": "sigma_daily",
+                "label": "日波动率 σ_day",
+                "default": 0.01,
+                "step": 0.002,
+                "min": 0
+              },
+              {
+                "name": "periods",
+                "label": "每年交易日数",
+                "default": 252,
+                "step": 1,
+                "min": 1,
+                "integer": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "5.2",
+          "level": 5,
+          "name": "自相关",
+          "formula": "ρₖ = Corr(rₜ, rₜ₋ₖ)",
+          "means": "今天的走势能否透露关于明天的信息？",
+          "pays": "正自相关对应动量效应；负自相关对应均值回归。",
+          "interview": "一阶滞后自相关系数为负意味着什么？",
+          "latex": "\\rho_k = \\operatorname{Corr}(r_t,\\  r_{t-k})",
+          "means_full": "今天的行情能不能透露明天的方向？",
+          "pays_full": "正自相关代表动量（趋势延续），负自相关代表均值回归。根据符号即可选择对应的策略类型。\n\n1. 计算收益率的 1 阶滞后自相关系数。\n2. 若 $\\rho_1 > 0$，走势倾向于延续，顺势跟随（趋势/动量）。\n3. 若 $\\rho_1 < 0$，走势倾向于反转，逆势做回归（fade）。",
+          "interview_q": "1 阶滞后自相关系数为负意味着什么？",
+          "interview_a": "上涨的日子之后往往跟着下跌的日子，反之亦然，即在日度尺度上呈现均值回归特征，适合做逆势反转策略。在极短时间尺度上，买卖价差跳动（bid-ask bounce）也会造成负自相关。例如序列 $+1, -1, +1, -1, +1, -1$ 的 $\\rho_1 = -0.83$。但必须考虑交易成本：微弱的负自相关扣完手续费和滑点后可能荡然无存。",
+          "code": "from qtmath.level05_time_series import autocorrelation\n\nx = [1, -1, 1, -1, 1, -1]\nprint(autocorrelation(x, 1))     # -0.8333333333333334",
+          "calculator": null
+        },
+        {
+          "id": "5.3",
+          "level": 5,
+          "name": "平稳性检验 (ADF)",
+          "formula": "Δyₜ = α + γ yₜ₋₁ + … + εₜ",
+          "means": "若拒绝 γ = 0 的原假设，说明序列会不断拉回其均值。",
+          "pays": "只有平稳的价差序列才能安全地用来做均值回归交易。",
+          "interview": "资产价格是平稳的吗？不是。收益率大致是平稳的。",
+          "latex": "\\Delta y_t = \\alpha + \\gamma\\  y_{t-1} + \\sum_{i=1}^{p} \\phi_i\\  \\Delta y_{t-i} + \\varepsilon_t",
+          "means_full": "若能拒绝 $\\gamma = 0$，说明序列会不断向其均值回归。",
+          "pays_full": "只有平稳的价差序列才能做均值回归交易。先检验，再交易。\n\n1. 将差分 $\\Delta y_t$ 对滞后一期水平值 $y_{t-1}$ 做回归。\n2. 计算 $\\gamma$ 的 t 统计量。\n3. 含常数项时，5% 显著性水平下的临界值约为 $-2.86$。\n4. 若统计量小于 $-2.86$，拒绝存在单位根的原假设，判定该序列平稳。",
+          "interview_q": "价格序列平稳吗？不平稳；收益率序列大致平稳。",
+          "interview_a": "不平稳。价格像随机游走一样四处漂移：其均值和方差随时间变化，ADF 检验无法拒绝单位根。而收益率（对数价格的一阶差分）具有稳定的均值和方差，检验会拒绝单位根。正因如此，建模通常基于收益率；而做“价格回归均值”的交易时，必须先构造出能通过平稳性检验的价差序列。",
+          "code": "import numpy as np\nfrom qtmath.level05_time_series import adf_test\n\nrng = np.random.default_rng(42)\nreturns = rng.normal(0, 0.01, 1000)\nprices = 100 * np.exp(np.cumsum(returns))\nprint(adf_test(prices)[\"stationary_5pct\"])    # False\nprint(adf_test(returns)[\"stationary_5pct\"])   # True",
+          "calculator": null
+        },
+        {
+          "id": "5.4",
+          "level": 5,
+          "name": "协整与半衰期",
+          "formula": "s = ln A - β ln B · 半衰期 = -ln 2 / λ",
+          "means": "两个价格被长期绑定在一起，以及偏离后价差收敛有多快。",
+          "pays": "配对交易。λ = -0.05 对应约 13.9 天的回归半衰期。",
+          "interview": "请解释相关性（correlation）与协整（cointegration）的区别。",
+          "latex": "s_t = \\ln A_t - \\beta \\ln B_t, \\qquad t_{1/2} = -\\frac{\\ln 2}{\\lambda}",
+          "means_full": "两个价格序列被长期绑定在一起，以及它们之间偏离收敛的速度有多快。",
+          "pays_full": "配对交易（Pairs trading）。当 $\\lambda = -0.05$ 时，半衰期为 13.9 天。\n\n1. 价差服从 $\\Delta s_t = \\lambda\\  s_{t-1} + c + \\varepsilon_t$。\n2. $\\lambda = -0.05$ 表示每天大约收敛 5% 的偏离。\n3. 半衰期 $= -\\ln 2 / \\lambda = 0.6931 / 0.05 = 13.86$，约 13.9 天。\n4. 用半衰期决定持仓周期：14 天半衰期的价差绝不是一笔日内或隔夜交易。",
+          "interview_q": "相关性与协整有什么区别？",
+          "interview_a": "相关性衡量的是两个收益率序列每天是否同向波动；协整衡量的是两个价格水平是否被长期拴在一起——它们的某种线性组合（价差）是平稳的，偏离后会反复回归。两只股票可以日收益率高度相关，但价格长期越走越远；另两只股票日相关性不高，却可能存在协整关系。配对交易需要的是协整，因为只有协整才给价差收敛提供了回归依据。",
+          "code": "from qtmath.level05_time_series import half_life\n\nprint(half_life(-0.05))          # 13.862943611198904",
+          "calculator": {
+            "title": "均值回归半衰期",
+            "fn_label": "qtmath.time_series.half_life",
+            "fields": [
+              {
+                "name": "lam",
+                "label": "回归速度 λ（须为负数）",
+                "default": -0.05,
+                "step": 0.01,
+                "max": -0.0001
+              }
+            ]
+          }
+        },
+        {
+          "id": "5.5",
+          "level": 5,
+          "name": "GARCH(1,1)",
+          "formula": "σₜ² = ω + α εₜ₋₁² + β σₜ₋₁²",
+          "means": "波动率具有聚集性：平静之后往往平静，风暴之后往往仍是风暴。",
+          "pays": "预测未来波动率以动态调整仓位。长期方差 = ω / (1 - α - β)。",
+          "interview": "为什么金融市场的波动率会出现聚集现象？",
+          "latex": "\\sigma_t^2 = \\omega + \\alpha\\  \\varepsilon_{t-1}^2 + \\beta\\  \\sigma_{t-1}^2, \\qquad \\bar\\sigma^2 = \\frac{\\omega}{1 - \\alpha - \\beta}",
+          "means_full": "波动率聚集：平静之后往往还是平静，风暴之后往往伴随风暴。",
+          "pays_full": "预测波动率以动态调整仓位。长期均衡方差 $= \\omega / (1 - \\alpha - \\beta)$。\n\n1. 取 $\\omega = 0.00001$，$\\alpha = 0.08$，$\\beta = 0.9$。\n2. $\\alpha + \\beta = 0.98 < 1$，因此该过程是平稳收敛的。\n3. 长期方差 $= 0.00001 / 0.02 = 0.0005$。\n4. 长期日波动率 $= \\sqrt{0.0005} \\approx 2.24\\%$。\n5. 当今日预测波动率高于该长期水平时，主动缩减仓位。",
+          "interview_q": "为什么金融市场会出现波动率聚集现象？",
+          "interview_a": "消息与恐慌往往成群结队到来，市场参与者之间还会彼此触发连锁反应：一次大波动会引爆止损单、保证金追缴（margin call）和动态对冲，进而引发更多剧烈波动。市场消化重大信息需要好几天，而不是瞬间完成，因此今天的大冲击会抬高明天大幅波动的预期。GARCH 正是刻画了这一机制：$\\alpha \\varepsilon^2$ 项在冲击后立刻推高方差，而 $\\beta$ 项让高波动缓慢衰减。收益率的方向依然极难预测，但波动的幅度却具有可预测性。",
+          "code": "from qtmath.level05_time_series import garch_long_run_variance, garch_next_variance\n\nprint(garch_long_run_variance(0.00001, 0.08, 0.9))        # 0.0005 (0.00049999...)\nprint(garch_next_variance(0.00001, 0.08, 0.9, 0.03, 0.0005))  # 0.000532",
+          "calculator": {
+            "title": "GARCH(1,1) 长期波动率与下期预测",
+            "fn_label": "qtmath.time_series.garch_next_variance / garch_long_run_variance",
+            "fields": [
+              {
+                "name": "omega",
+                "label": "常数项 ω",
+                "default": 1e-05,
+                "step": 5e-06,
+                "min": 1e-07
+              },
+              {
+                "name": "alpha",
+                "label": "冲击系数 α",
+                "default": 0.08,
+                "step": 0.01,
+                "min": 0,
+                "max": 0.99
+              },
+              {
+                "name": "beta",
+                "label": "持续系数 β",
+                "default": 0.9,
+                "step": 0.01,
+                "min": 0,
+                "max": 0.99
+              },
+              {
+                "name": "prev_return",
+                "label": "昨日收益率 εₜ₋₁",
+                "default": -0.03,
+                "step": 0.005
+              },
+              {
+                "name": "prev_vol",
+                "label": "昨日日波动率 σₜ₋₁",
+                "default": 0.015,
+                "step": 0.002,
+                "min": 0.0001
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "name": "随机微积分",
+      "tagline": "随机路径的数学",
+      "tools": "numpy (Monte Carlo)",
+      "who_needs": "岗位对照表里没有任何岗位只依赖这一关，但每个岗位都离不开它。量化开发工程师基于它构建蒙特卡洛引擎，量化交易员每天都要看由它算出的期权与风险指标，风险量化分析师每天都在用时间平方根法则，量化研究员则在它之上搭建各类模型。",
+      "code_file": "qtmath/level06_stochastic_calculus.py",
+      "doc_path": "levels/06-stochastic-calculus/README.md",
+      "formulas": [
+        {
+          "id": "6.1",
+          "level": 6,
+          "name": "随机游走",
+          "formula": "Sₜ = S₀ + Σ Xᵢ · Var = t σ²",
+          "means": "偏离起点的典型距离按时间的平方根（√t）增长，而非按时间线性增长。",
+          "pays": "解释了为什么风险随持有期的平方根缩放。",
+          "interview": "100 步等概率 ±1 随机游走：距离起点的典型偏移 = 10。",
+          "latex": "S_t = S_0 + \\sum_{i=1}^{t} X_i, \\qquad \\operatorname{Var}(S_t - S_0) = t\\ \\sigma^2",
+          "means_full": "偏离起点的距离按时间的平方根增长，而不是按时间线性增长。",
+          "pays_full": "它解释了为什么风险随持有期的平方根缩放。\n计算示例：每一步的方差为 1（取 +1 或 -1）。走 100 步后，总方差为 100。典型偏离距离是方差的平方根：sqrt(100) = 10。要想让典型距离翻倍，需要走 4 倍的步数。同样的法则也用于把日波动率换算为年化波动率：乘以 sqrt(252)，而不是乘以 252。",
+          "interview_q": "公平的 ±1 随机游走 100 步后，距离起点的典型距离是多少？",
+          "interview_a": "每一步的均值为 0、方差为 1。由于各步相互独立，方差可以直接相加：Var = 100 · 1 = 100。标准差 = sqrt(100) = **10**。",
+          "code": "from qtmath.level06_stochastic_calculus import random_walk_typical_distance\n\nprint(random_walk_typical_distance(100))  # 10.0",
+          "calculator": {
+            "title": "随机游走典型偏离距离",
+            "fn_label": "qtmath.stochastic.random_walk_typical_distance",
+            "fields": [
+              {
+                "name": "t",
+                "label": "步数 t",
+                "default": 100,
+                "step": 10,
+                "min": 0
+              },
+              {
+                "name": "sigma",
+                "label": "单步标准差 σ",
+                "default": 1.0,
+                "step": 0.1,
+                "min": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "6.2",
+          "level": 6,
+          "name": "布朗运动",
+          "formula": "Wₜ ~ N(0, t) · (dW)² = dt",
+          "means": "具有独立增量的连续时间随机游走。",
+          "pays": "所有连续时间资产价格模型的基础构件。",
+          "interview": "为什么 (dW)² = dt，而不是 0？",
+          "latex": "W_t \\sim \\mathcal{N}(0,\\ t), \\qquad (dW)^2 = dt",
+          "means_full": "具有独立增量的连续时间随机游走。",
+          "pays_full": "它是几乎所有连续时间价格模型的基础构件。\n计算示例：把一年切分为 250 步，因此 dt = 1/250。每一步增量 dW 服从方差为 dt 的正态分布。250 步之和的方差为 250 · (1/250) = 1，所以 W_1 ~ N(0, 1)。蒙特卡洛定价引擎中的每一条价格路径，都是由这些微小步长拼接而成的。",
+          "interview_q": "为什么 (dW)² = dt 而不是 0？",
+          "interview_a": "dW 的方差为 dt，因此 (dW)² 的均值为 dt。它的方差为 2·dt²，远远小于 dt。把 n 个平方步长加起来：总和的均值是 n · dt = t，而离散程度缩小到 2t²/n。因此平方和收敛到 t。它不为 0 是因为布朗路径非常“粗糙”：步长量级是 sqrt(dt)，而不是 dt。光滑路径的步长量级才是 dt，其平方和才会趋近于 0。这正是布朗路径在微积分中需要多出一项的原因。",
+          "code": "from qtmath.level06_stochastic_calculus import simulate_brownian_motion, quadratic_variation\n\nw = simulate_brownian_motion(n_steps=100_000, t=1.0, seed=3)[0]\nprint(round(quadratic_variation(w), 1))  # 1.0（(dW)^2 之和约等于 t）",
+          "calculator": null
+        },
+        {
+          "id": "6.3",
+          "level": 6,
+          "name": "几何布朗运动 (GBM)",
+          "formula": "dS = μS dt + σS dW",
+          "means": "解析解：Sₜ = S₀ exp((μ - σ²/2)t + σWₜ)。",
+          "pays": "标准的股价演化模型，也是蒙特卡洛定价的核心引擎。",
+          "interview": "为什么几何布朗运动（GBM）模拟出的价格永远不会变为负数？",
+          "latex": "dS = \\mu S\\ dt + \\sigma S\\ dW \\quad\\Longrightarrow\\quad S_t = S_0 \\exp\\!\\Big(\\big(\\mu - \\tfrac{\\sigma^2}{2}\\big)t + \\sigma W_t\\Big)",
+          "means_full": "方程的解为 S_t = S_0 · exp((μ - σ²/2)t + σW_t)。真正随机的是收益率，而不是价格的绝对变动。",
+          "pays_full": "它是标准的股票价格模型，也是蒙特卡洛定价的核心引擎。\n计算示例：设 S_0 = 100，μ = 10%，σ = 20%，t = 1，取典型冲击 W = 0。指数部分为 (0.10 - 0.02) · 1 = 0.08，因此 S_1 = 100 · e^0.08 = 108.33。而平均价格为 100 · e^0.10 = 110.52，高于典型（中位数）价格，因为相同对数幅度下，上涨带来的绝对收益大于下跌带来的绝对亏损。",
+          "interview_q": "为什么几何布朗运动（GBM）的价格永远不会变成负数？",
+          "interview_a": "价格等于 S_0 乘以一个指数函数，而任意实数的指数恒为正数。因此只要 S_0 > 0，无论 W_t 取何值，都有 S_t > 0。另一个角度看：随机冲击是乘性的（σS dW）。当 S 接近 0 时，价格波动幅度也会随之趋近于 0，因此路径不可能穿过零点。",
+          "code": "from qtmath.level06_stochastic_calculus import gbm_terminal_price, gbm_expected_price\n\nprint(round(float(gbm_terminal_price(100, 0.10, 0.20, 1.0, 0.0)), 2))  # 108.33\nprint(round(gbm_expected_price(100, 0.10, 1.0), 2))                    # 110.52",
+          "calculator": {
+            "title": "几何布朗运动（GBM）期望价与对数漂移",
+            "fn_label": "qtmath.stochastic.gbm_expected_price / gbm_log_drift",
+            "fields": [
+              {
+                "name": "s0",
+                "label": "初始价格 S₀",
+                "default": 100,
+                "step": 5,
+                "min": 0.01
+              },
+              {
+                "name": "mu",
+                "label": "年化漂移率 μ",
+                "default": 0.08,
+                "step": 0.01
+              },
+              {
+                "name": "sigma",
+                "label": "年化波动率 σ",
+                "default": 0.2,
+                "step": 0.01,
+                "min": 0
+              },
+              {
+                "name": "t",
+                "label": "时间 T（年）",
+                "default": 1.0,
+                "step": 0.25,
+                "min": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "6.4",
+          "level": 6,
+          "name": "伊藤引理 (Itô's lemma)",
+          "formula": "df = (fₜ + μ fₓ + ½σ² fₓₓ) dt + σ fₓ dW",
+          "means": "随机过程版本的链式法则，多出一个 ½σ² 二阶项。",
+          "pays": "推导 Black-Scholes 方程的关键工具，也揭示了波动率拖累的数学根源。",
+          "interview": "对 f = ln S 应用伊藤引理。",
+          "latex": "df = \\Big(f_t + \\mu f_x + \\tfrac{1}{2}\\sigma^2 f_{xx}\\Big)\\ dt + \\sigma f_x\\ dW",
+          "means_full": "随机过程版本的链式法则，多出了一个 ½σ² 二阶项。",
+          "pays_full": "它是推导 Black-Scholes 公式的工具，也解释了波动率拖累（volatility drag）的来源。\n计算示例：设 μ = 10%，σ = 20%：对数价格的漂移项为 μ - σ²/2 = 0.10 - 0.02 = 0.08。这 2% 的差额就是波动率拖累。一只平均年化算术收益为 10% 的股票，按复利计算实际年化增速大约只有 8%。",
+          "interview_q": "对 f = ln S 应用伊藤引理。",
+          "interview_a": "对于 dS = μS dt + σS dW：f_t = 0，f_x = 1/S，f_xx = -1/S²。\n漂移项：0 + μS · (1/S) + ½σ²S² · (-1/S²) = μ - σ²/2。\n扩散项：σS · (1/S) = σ。\n因此 d(ln S) = (μ - σ²/2) dt + σ dW。两边积分即可得到 6.3 节中的 GBM 闭式解。",
+          "code": "from qtmath.level06_stochastic_calculus import ito_log_drift, volatility_drag\n\nprint(round(ito_log_drift(0.10, 0.20), 4))  # 0.08\nprint(round(volatility_drag(0.20), 4))      # 0.02",
+          "calculator": null
+        },
+        {
+          "id": "6.5",
+          "level": 6,
+          "name": "鞅与赌徒破产问题",
+          "formula": "E[Xₜ₊₁ | 当前] = Xₜ · P(赢) = i / N",
+          "means": "在公平博弈中，没有任何下注策略能创造正期望优势。",
+          "pays": "公平硬币博弈，初始资金 30，赢到 100 或亏到 0 停手：胜率为 30%。",
+          "interview": "亏损后加倍下注（马丁格尔策略）能战胜公平游戏吗？",
+          "latex": "E[X_{t+1} \\mid \\text{now}] = X_t, \\qquad P(\\text{win}) = \\frac{i}{N}",
+          "means_full": "在公平博弈中，没有任何下注策略能创造正期望优势。",
+          "pays_full": "它划清了“纯靠运气”能做到和绝对做不到的边界。\n计算示例：初始本金 30，赢到 100 或输光到 0 就停手，抛公平硬币，每次下注 1。你的期望财富在任何时刻都保持为 30。游戏结束时，你以概率 p 持有 100，以概率 1 - p 持有 0，因此 100p = 30，解得 p = 30/100 = 30%。",
+          "interview_q": "每次输了就把赌注翻倍（马丁格尔加倍法），能战胜公平博弈吗？",
+          "interview_a": "不能。假设总本金为 1023，首次下注 1。你最多能扛住连续 10 次亏损（1+2+...+512 = 1023）。连续 10 次全输的概率为 (1/2)^10 = 1/1024，一旦发生就会亏光 1023；其余情况你都能净赢 1。期望收益为：(1023/1024) · 1 - (1/1024) · 1023 = 0。这种下注法只是改变了收益分布的形状：把结果变成大量小赚加上极少数巨亏。期望值依然是 0，因为公平赌局的线性组合仍然是鞅。",
+          "code": "from qtmath.level06_stochastic_calculus import gamblers_ruin_win_probability, doubling_strategy_ruin_probability\n\nprint(gamblers_ruin_win_probability(30, 100))                  # 0.3\nprint(round(doubling_strategy_ruin_probability(1023), 6))      # 0.000977",
+          "calculator": {
+            "title": "赌徒破产胜率（公平 / 非公平）",
+            "fn_label": "qtmath.stochastic.gamblers_ruin_win_probability / gamblers_ruin_unfair",
+            "fields": [
+              {
+                "name": "start",
+                "label": "初始本金 i",
+                "default": 30,
+                "step": 5,
+                "min": 1,
+                "integer": true
+              },
+              {
+                "name": "target",
+                "label": "目标资金 N",
+                "default": 100,
+                "step": 10,
+                "min": 2,
+                "integer": true
+              },
+              {
+                "name": "p",
+                "label": "单局胜率 p（0.5 为公平博弈）",
+                "default": 0.5,
+                "step": 0.01,
+                "min": 0.01,
+                "max": 0.99
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "name": "衍生品",
+      "tagline": "为未来定价",
+      "tools": "py_vollib, QuantLib",
+      "who_needs": "量化交易员（第 1、7、8、9 关）。其他岗位也可以通过本关了解期权是如何定价的。",
+      "code_file": "qtmath/level07_derivatives.py",
+      "doc_path": "levels/07-derivatives/README.md",
+      "formulas": [
+        {
+          "id": "7.1",
+          "level": 7,
+          "name": "Black-Scholes 定价",
+          "formula": "C = S N(d₁) - K e⁻ʳᵀ N(d₂)",
+          "means": "d₁ = [ln(S/K) + (r + σ²/2)T] / (σ√T)，d₂ = d₁ - σ√T。",
+          "pays": "S = K = 100，r = 5%，σ = 20%，T = 1：看涨期权价格 = 10.45。",
+          "interview": "该模型有哪些核心假设？现实中哪一条最先失效？",
+          "latex": "C = S\\ N(d_1) - K e^{-rT} N(d_2)",
+          "means_full": "在股票服从光滑随机游走且波动率恒定的假设下，欧式看涨期权的理论公允价格。其中 $N$ 是标准正态分布的累积分布函数（CDF）。",
+          "pays_full": "当 S = K = 100、r = 5%、σ = 20%、T = 1 时，看涨期权理论价 = 10.45。将此理论价与市场报价对比即可发现定价偏差。\n1. $d_1 = (\\ln 1 + (0.05 + 0.02) \\cdot 1) / 0.2 = 0.35$\n2. $d_2 = 0.35 - 0.2 = 0.15$\n3. $N(0.35) = 0.6368$，$N(0.15) = 0.5596$\n4. $C = 100 \\cdot 0.6368 - 100 \\cdot e^{-0.05} \\cdot 0.5596 = 63.68 - 53.23 = 10.45$",
+          "interview_q": "该模型有哪些核心假设？在真实市场中哪些最先失效？",
+          "interview_a": "核心假设：波动率恒定、无风险利率恒定、收益率服从对数正态分布（无价格跳跃）、可连续无成本交易、无股息、无套利、欧式行权。\n最先失效的是“波动率恒定”（现实中存在波动率微笑，见 7.4）和“无跳跃”（重大新闻和崩盘会导致价格跳空）。交易成本与离散对冲在实战中也会带来显著损耗。短期虚值期权最能暴露这些假设的失效。",
+          "code": "from qtmath.level07_derivatives import black_scholes_call\n\ncall = black_scholes_call(S=100, K=100, r=0.05, sigma=0.2, T=1)\nprint(round(call, 2))   # 10.45",
+          "calculator": {
+            "title": "Black-Scholes 欧式期权定价",
+            "fn_label": "qtmath.derivatives.black_scholes_call / black_scholes_put",
+            "fields": [
+              {
+                "name": "S",
+                "label": "标的现价 S",
+                "default": 100,
+                "step": 1,
+                "min": 0.01
+              },
+              {
+                "name": "K",
+                "label": "行权价 K",
+                "default": 100,
+                "step": 1,
+                "min": 0.01
+              },
+              {
+                "name": "r",
+                "label": "无风险利率 r",
+                "default": 0.05,
+                "step": 0.005
+              },
+              {
+                "name": "sigma",
+                "label": "年化波动率 σ",
+                "default": 0.2,
+                "step": 0.01,
+                "min": 0.001
+              },
+              {
+                "name": "T",
+                "label": "剩余期限 T（年）",
+                "default": 1.0,
+                "step": 0.1,
+                "min": 0.001
+              }
+            ]
+          }
+        },
+        {
+          "id": "7.2",
+          "level": 7,
+          "name": "看涨-看跌期权平价关系",
+          "formula": "C - P = S - K e⁻ʳᵀ",
+          "means": "欧式看涨期权与看跌期权的价格被无套利关系牢牢锁定在一起。",
+          "pays": "沿用上例：看跌期权价格 = 10.45 - 100 + 95.12 = 5.57。",
+          "interview": "已知看涨期权价格，求看跌期权价格，并识别潜在套利机会。",
+          "latex": "C - P = S - K e^{-rT}",
+          "means_full": "同一行权价、同一到期日的欧式看涨期权与看跌期权被严格锁定在一起，知道其中一个的价格就能算出另一个。",
+          "pays_full": "沿用上例：看跌期权理论价 = 10.45 - 100 + 95.12 = 5.57。\n1. $K e^{-rT} = 100 \\cdot e^{-0.05} = 95.12$\n2. $P = C - S + K e^{-rT} = 10.45 - 100 + 95.12 = 5.57$\n\n如果市场报价打破了这一等式，差价在扣除交易成本前就是无风险套利利润。",
+          "interview_q": "已知看涨期权价格，如何求看跌期权价格？如何发现并执行套利？",
+          "interview_a": "已知 C = 10.45，S = K = 100，r = 5%，T = 1：P = 10.45 - 100 + 95.12 = 5.57。\n套利方法：若市场上看跌期权报价为 4.57（低于理论价 5.57），则 $C - P - S + Ke^{-rT} = 10.45 - 4.57 - 100 + 95.12 = 1.00 > 0$，说明看涨期权相对看跌期权偏贵。操作为：卖出看涨期权、买入看跌期权、买入标的股票，并借入 $95.12$ 资金。到期时整个组合的现金流恰好互相抵消为零，你今天即可无风险锁定 1.00 利润。若差价为负，则反向操作。",
+          "code": "from qtmath.level07_derivatives import put_from_call, parity_gap\n\nprint(round(put_from_call(10.45, S=100, K=100, r=0.05, T=1), 2))        # 5.57\nprint(round(parity_gap(10.45, 4.57, S=100, K=100, r=0.05, T=1), 2))     # 1.0",
+          "calculator": {
+            "title": "看涨-看跌平价反推看跌期权价",
+            "fn_label": "qtmath.derivatives.put_from_call",
+            "fields": [
+              {
+                "name": "call",
+                "label": "看涨期权价格 C",
+                "default": 10.45,
+                "step": 0.1,
+                "min": 0
+              },
+              {
+                "name": "S",
+                "label": "标的现价 S",
+                "default": 100,
+                "step": 1,
+                "min": 0.01
+              },
+              {
+                "name": "K",
+                "label": "行权价 K",
+                "default": 100,
+                "step": 1,
+                "min": 0.01
+              },
+              {
+                "name": "r",
+                "label": "无风险利率 r",
+                "default": 0.05,
+                "step": 0.005
+              },
+              {
+                "name": "T",
+                "label": "剩余期限 T（年）",
+                "default": 1.0,
+                "step": 0.1,
+                "min": 0.001
+              }
+            ]
+          }
+        },
+        {
+          "id": "7.3",
+          "level": 7,
+          "name": "希腊字母 (Greeks)",
+          "formula": "Δ = ∂V/∂S · Γ = ∂²V/∂S² · Θ = ∂V/∂t · ν = ∂V/∂σ",
+          "means": "度量期权价格对各类风险因子的敏感度。",
+          "pays": "用于对冲风险。在上例中，Δ = N(d₁) = 0.64。",
+          "interview": "为什么临近到期时，平值期权的 Gamma 会飙升到最高？",
+          "latex": "\\Delta = \\frac{\\partial V}{\\partial S}, \\quad \\Gamma = \\frac{\\partial^2 V}{\\partial S^2}, \\quad \\Theta = \\frac{\\partial V}{\\partial t}, \\quad \\nu = \\frac{\\partial V}{\\partial \\sigma}",
+          "means_full": "期权价格对各类风险因子的敏感度：标的价格变动（Delta）、价格曲率（Gamma）、时间流逝（Theta）以及波动率变化（Vega）。",
+          "pays_full": "用于动态对冲风险。在基准示例中，Δ = N(d₁) = 0.64。\n1. $N(d_1) = N(0.35) = 0.6368$\n2. 标的股票每变动 1.00，一份看涨期权大约变动 0.64。\n3. 若持有 1,000 份看涨期权多头，需要做空 $0.6368 \\times 1000 = 637$ 股标的股票来做 Delta 对冲。",
+          "interview_q": "为什么临近到期时，平值期权（ATM）的 Gamma 最高？",
+          "interview_a": "Gamma 度量的是 Delta 的变化速度：$\\Gamma = \\phi(d_1) / (S\\sigma\\sqrt{T})$。\n在平值附近，$d_1 \\approx 0$，正态密度函数 $\\phi$ 达到峰值；同时随着剩余期限 T 缩小，分母中的 $\\sqrt{T}$ 趋近于 0，导致 Gamma 急剧放大。临近到期时，平值期权的 Delta 会在极窄的价格区间内从接近 0 剧烈跳变到接近 1，因此 Delta 变化极快。而在深度实值或深度虚值区域，Delta 基本钉死在 1 或 0 附近，Gamma 接近于零。",
+          "code": "from qtmath.level07_derivatives import delta, gamma, vega, theta\n\nprint(round(delta(100, 100, 0.05, 0.2, 1), 2))   # 0.64\nprint(round(gamma(100, 100, 0.05, 0.2, 1), 4))   # 0.0188\nprint(round(vega(100, 100, 0.05, 0.2, 1), 2))    # 37.52（波动率每变动 1.00）\nprint(round(theta(100, 100, 0.05, 0.2, 1), 2))   # -6.41（每年）",
+          "calculator": {
+            "title": "希腊字母（Greeks）全量计算",
+            "fn_label": "qtmath.derivatives.delta / gamma / vega / theta / rho",
+            "fields": [
+              {
+                "name": "S",
+                "label": "标的现价 S",
+                "default": 100,
+                "step": 1,
+                "min": 0.01
+              },
+              {
+                "name": "K",
+                "label": "行权价 K",
+                "default": 100,
+                "step": 1,
+                "min": 0.01
+              },
+              {
+                "name": "r",
+                "label": "无风险利率 r",
+                "default": 0.05,
+                "step": 0.005
+              },
+              {
+                "name": "sigma",
+                "label": "年化波动率 σ",
+                "default": 0.2,
+                "step": 0.01,
+                "min": 0.001
+              },
+              {
+                "name": "T",
+                "label": "剩余期限 T（年）",
+                "default": 1.0,
+                "step": 0.1,
+                "min": 0.001
+              }
+            ]
+          }
+        },
+        {
+          "id": "7.4",
+          "level": 7,
+          "name": "隐含波动率",
+          "formula": "使 BS(σ) = 市场价格 的 σ",
+          "means": "市场当前在期权价格中隐含计价的预期波动率。",
+          "pays": "对比隐含波动率与已实现波动率，发现高估或低估的期权。",
+          "interview": "什么是波动率微笑（volatility smile）？它为什么存在？",
+          "latex": "\\sigma_{\\text{imp}} \\text{ such that } \\mathrm{BS}(\\sigma_{\\text{imp}}) = \\text{market price}",
+          "means_full": "市场报价中反推出来的预期波动率。它没有解析闭式解，需要通过数值方法反解。",
+          "pays_full": "对比隐含波动率与已实现波动率，寻找被高估或低估的期权。\n1. 市场看涨期权报价为 10.45，反推得出隐含波动率为 20%。\n2. 测算标的股票的已实现波动率，例如过去一个月为 15%。\n3. 隐含波动率 20% 高于已实现波动率 15%，说明期权偏贵；反之若隐含低于已实现，则说明期权偏便宜。",
+          "interview_q": "什么是波动率微笑？它为什么会存在？",
+          "interview_a": "如果 Black-Scholes 模型的假设完全成立，同一到期日不同行权价的期权应该拥有相同的隐含波动率。但真实市场并非如此：隐含波动率随行权价变化，呈现出“微笑”或“偏斜”形态（在股票市场中，通常低行权价的隐含波动率更高）。\n原因在于：真实收益率存在肥尾和价格跳跃，且波动率会随价格变动（通常大跌时波动率飙升）。此外，投资者愿意为下行保护支付溢价，做市商也会对对冲成本高的尾部期权收取更高价格。深度虚值行权价上更高的隐含波动率，正是市场对 Black-Scholes 所忽略的尾部风险进行的定价。",
+          "code": "from qtmath.level07_derivatives import implied_vol\n\niv = implied_vol(10.45, S=100, K=100, r=0.05, T=1)\nprint(round(iv, 3))   # 0.2",
+          "calculator": {
+            "title": "由市场价格反推隐含波动率（IV）",
+            "fn_label": "qtmath.derivatives.implied_vol",
+            "fields": [
+              {
+                "name": "price",
+                "label": "看涨期权市场价格",
+                "default": 10.45,
+                "step": 0.25,
+                "min": 0.01
+              },
+              {
+                "name": "S",
+                "label": "标的现价 S",
+                "default": 100,
+                "step": 1,
+                "min": 0.01
+              },
+              {
+                "name": "K",
+                "label": "行权价 K",
+                "default": 100,
+                "step": 1,
+                "min": 0.01
+              },
+              {
+                "name": "r",
+                "label": "无风险利率 r",
+                "default": 0.05,
+                "step": 0.005
+              },
+              {
+                "name": "T",
+                "label": "剩余期限 T（年）",
+                "default": 1.0,
+                "step": 0.1,
+                "min": 0.001
+              }
+            ]
+          }
+        },
+        {
+          "id": "7.5",
+          "level": 7,
+          "name": "Gamma 盈亏",
+          "formula": "P&L ≈ ½ Γ S² (σ²已实现 - σ²隐含) dt",
+          "means": "做过 Delta 对冲的期权多头，在已实现波动率高于隐含波动率时赚钱。",
+          "pays": "波动率交易的核心盈利公式。",
+          "interview": "你持有正 Gamma（Long Gamma）仓位，但市场横盘不动，会发生什么？",
+          "latex": "\\text{P\\&L} \\approx \\tfrac{1}{2}\\ \\Gamma\\  S^2 \\left(\\sigma_{\\text{realized}}^2 - \\sigma_{\\text{implied}}^2\\right) dt",
+          "means_full": "经过 Delta 对冲的期权多头，在已实现波动率高于隐含波动率时赚钱，低于隐含波动率时亏钱。",
+          "pays_full": "这是波动率交易的核心公式。以单日为例，设 Γ = 0.0188、S = 100、隐含波动率 20%、已实现波动率 30%、dt = 1/252：\n1. $\\tfrac{1}{2} \\cdot 0.0188 \\cdot 100^2 = 94.0$\n2. $\\sigma^2_{\\text{realized}} - \\sigma^2_{\\text{implied}} = 0.09 - 0.04 = 0.05$\n3. $94.0 \\cdot 0.05 / 252 = 0.0186$（单日每份期权的损益；单日看似不多，但跨多日、多合约累积后相当可观）。",
+          "interview_q": "你持有正 Gamma（Long Gamma）头寸，结果市场横盘不动，会发生什么？",
+          "interview_a": "你会亏钱。市场不动意味着已实现波动率接近 0，代入公式得到 $-\\tfrac{1}{2}\\Gamma S^2 \\sigma_{\\text{implied}}^2\\  dt$。这恰好等于你每天支付的 Theta（时间衰减），而且因为价格没动，你没有任何低买高卖的再平衡收益。做多 Gamma 只有在标的波动幅度超过单日盈亏平衡点 $S \\sigma_{\\text{imp}} \\sqrt{dt}$（本例中约为 1.26）时才能获利。",
+          "code": "from qtmath.level07_derivatives import gamma, gamma_pnl, breakeven_move\n\ng = gamma(100, 100, 0.05, 0.2, 1)\nprint(round(gamma_pnl(g, 100, 0.30, 0.20, 1 / 252), 4))   # 0.0186\nprint(round(breakeven_move(0.20, 100, 1 / 252), 2))       # 1.26",
+          "calculator": {
+            "title": "Delta 对冲期权 Gamma 盈亏",
+            "fn_label": "qtmath.derivatives.gamma_pnl / breakeven_move",
+            "fields": [
+              {
+                "name": "gamma_",
+                "label": "期权 Gamma (Γ)",
+                "default": 0.019,
+                "step": 0.002,
+                "min": 0
+              },
+              {
+                "name": "S",
+                "label": "标的现价 S",
+                "default": 100,
+                "step": 1,
+                "min": 0.01
+              },
+              {
+                "name": "realized_vol",
+                "label": "已实现年化波动率",
+                "default": 0.25,
+                "step": 0.01,
+                "min": 0
+              },
+              {
+                "name": "implied_vol_",
+                "label": "隐含年化波动率",
+                "default": 0.2,
+                "step": 0.01,
+                "min": 0
+              },
+              {
+                "name": "dt",
+                "label": "持有时间 dt（1/252 ≈ 0.00397）",
+                "default": 0.00397,
+                "step": 0.001,
+                "min": 0.0001
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "name": "投资组合与风险管理",
+      "tagline": "下注多少，最多会亏多少",
+      "tools": "numpy, cvxpy",
+      "who_needs": "量化交易员、风险量化分析师。",
+      "code_file": "qtmath/level08_portfolio_risk.py",
+      "doc_path": "levels/08-portfolio-risk/README.md",
+      "formulas": [
+        {
+          "id": "8.1",
+          "level": 8,
+          "name": "CAPM 资本资产定价模型",
+          "formula": "E[Rᵢ] = r(f) + βᵢ (E[Rₘ] - r(f)) · β = Cov(Rᵢ, Rₘ)/Var(Rₘ)",
+          "means": "仅因承担市场系统性风险而应获得的预期回报。",
+          "pays": "将真正的超额收益 Alpha 与单纯的大盘敞口 Beta 剥离开。",
+          "interview": "什么是 Beta？什么是 Alpha？",
+          "latex": "E[R_i] = r_f + \\beta_i \\left(E[R_m] - r_f\\right), \\qquad \\beta_i = \\frac{\\mathrm{Cov}(R_i, R_m)}{\\mathrm{Var}(R_m)}",
+          "means_full": "仅仅因为承担市场风险而理应获得的预期收益率。",
+          "pays_full": "将真正的超额收益（Alpha）与单纯的大盘敞口（Beta）剥离开来。\n计算示例：无风险利率 3%，市场收益率 8%，Beta 为 1.5。\n1. 市场风险溢价 = 8% - 3% = 5%。\n2. 预期收益率 = 3% + 1.5 × 5% = 10.5%。\n3. 如果你实际赚了 12%，那么 Alpha = 12% - 10.5% = 1.5%。其余部分只是承担大盘风险换来的。",
+          "interview_q": "什么是 Beta？什么是 Alpha？",
+          "interview_a": "Beta 度量资产随大盘波动的敏感程度，等于资产与大盘的协方差除以大盘方差。Beta 为 1.5 意味着大盘每波动 1%，该资产往往同步波动 1.5%。Alpha 是扣除 Beta 所能解释的收益之后剩下的部分，即实际收益率减去 CAPM 预期收益率。计算过程：12% - (3% + 1.5 × 5%) = 1.5%。",
+          "code": "from qtmath.level08_portfolio_risk import capm_expected_return, alpha\n\nexp = capm_expected_return(1.5, 0.03, 0.08)\nprint(round(exp, 4))                         # 0.105\nprint(round(alpha(0.12, 1.5, 0.03, 0.08), 4))  # 0.015",
+          "calculator": {
+            "title": "CAPM 预期收益率",
+            "fn_label": "qtmath.risk.capm_expected_return",
+            "fields": [
+              {
+                "name": "beta_i",
+                "label": "资产 Beta (β)",
+                "default": 1.2,
+                "step": 0.1
+              },
+              {
+                "name": "rf",
+                "label": "无风险利率 r_f",
+                "default": 0.04,
+                "step": 0.005
+              },
+              {
+                "name": "market_return",
+                "label": "市场预期收益 E[R_m]",
+                "default": 0.1,
+                "step": 0.01
+              }
+            ]
+          }
+        },
+        {
+          "id": "8.2",
+          "level": 8,
+          "name": "Fama-French 三因子模型",
+          "formula": "Rᵢ - r(f) = α + b MKT + s SMB + h HML + ε",
+          "means": "市场、市值与价值三个因子共同解释了大部分股票收益。",
+          "pays": "检验你的所谓“Alpha”是否只是小盘股或价值股的风格暴露。",
+          "interview": "请说出三个因子的名称，以及各自刻画什么风险溢价。",
+          "latex": "R_i - r_f = \\alpha + b\\ \\mathrm{MKT} + s\\ \\mathrm{SMB} + h\\ \\mathrm{HML} + \\varepsilon",
+          "means_full": "市场、规模和价值三个因子就能解释股票收益的很大一部分。",
+          "pays_full": "检验你以为的“Alpha”是不是只是偷偷押注了小盘股或价值股风格。\n计算示例：某基金的因子载荷为 b = 1、s = 0.5、h = 0.3。本月因子收益为：MKT 6%、SMB 2%、HML 3%。\n1. 市场贡献：1 × 6% = 6%。\n2. 规模贡献：0.5 × 2% = 1%。\n3. 价值贡献：0.3 × 3% = 0.9%。\n4. 三因子合计解释 = 7.9%。只有超出 7.9% 的那部分才能算真正的 Alpha。",
+          "interview_q": "说出这三个因子的名称以及各自刻画的风险溢价。",
+          "interview_a": "MKT 是市场收益率减去无风险利率，刻画整体市场风险。SMB（Small Minus Big，小盘减大盘）是小市值股票减去大市值股票的收益差，刻画规模溢价。HML（High Minus Low，高估值比减低估值比）是高账面市值比（价值股）减去低账面市值比（成长股）的收益差，刻画价值溢价。将你的超额收益对这三个因子做回归，即可得到因子载荷 b、s、h 以及截距项 Alpha。",
+          "code": "from qtmath.level08_portfolio_risk import fama_french_expected_excess\n\nx = fama_french_expected_excess(0.0, 1.0, 0.5, 0.3, 0.06, 0.02, 0.03)\nprint(round(x, 4))  # 0.079\n# 使用真实数据时：ols_factor_loadings(excess_returns, factors) -> [alpha, b, s, h]",
+          "calculator": null
+        },
+        {
+          "id": "8.3",
+          "level": 8,
+          "name": "夏普比率 (Sharpe ratio)",
+          "formula": "SR = (R - r(f)) / σ · SRyr = SRday × √252",
+          "means": "每承担一单位风险所获得的超额收益。",
+          "pays": "日度夏普比率 0.1 大约对应年化夏普比率 1.59。",
+          "interview": "为什么一个历史夏普比率很高的策略仍然可能爆仓？",
+          "latex": "SR = \\frac{R - r_f}{\\sigma}, \\qquad SR_{year} = SR_{day} \\times \\sqrt{252}",
+          "means_full": "单位风险所换取的超额收益。",
+          "pays_full": "日夏普 0.1 约等于年化夏普 1.59。\n1. 一年大约有 252 个交易日。\n2. sqrt(252) 约等于 15.87。\n3. 0.1 × 15.87 = 1.587，四舍五入为 1.59。",
+          "interview_q": "为什么一个高夏普比率的策略依然可能爆仓？",
+          "interview_a": "夏普比率只看均值和标准差，完全忽略了肥尾、偏度和隐性尾部风险。例如“卖保险”类策略（如做空期权）平时持续稳定地赚小钱，净值曲线极其平滑、夏普比率很高，但一旦遇到极端行情就会遭遇一次毁灭性巨亏。此外，杠杆也会掩盖风险：即便策略夏普很高，只要仓位和杠杆过高，一次剧烈不利波动就足以清零。",
+          "code": "from qtmath.level08_portfolio_risk import annualize_sharpe\n\nprint(round(annualize_sharpe(0.1), 2))  # 1.59\n# 从收益率序列计算：sharpe_ratio(daily_returns, rf=0.0)",
+          "calculator": {
+            "title": "夏普比率年化换算",
+            "fn_label": "qtmath.risk.annualize_sharpe",
+            "fields": [
+              {
+                "name": "sr_period",
+                "label": "单周期夏普比率",
+                "default": 0.1,
+                "step": 0.02
+              },
+              {
+                "name": "periods_per_year",
+                "label": "每年周期数（日频 252 / 月频 12）",
+                "default": 252,
+                "step": 1,
+                "min": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "8.4",
+          "level": 8,
+          "name": "凯利公式 (Kelly criterion)",
+          "formula": "f* = (bp - q) / b · f* = (μ - r) / σ²",
+          "means": "最大化长期资本复利增长率的最优下注比例。",
+          "pays": "胜率 p = 0.55、1:1 赔率时：满凯利下注 10%。多数专业交易员使用半凯利。",
+          "interview": "为什么实战中直接用满凯利（Full Kelly）非常危险？",
+          "latex": "f^* = \\frac{bp - q}{b}, \\qquad f^* = \\frac{\\mu - r}{\\sigma^2}",
+          "means_full": "使长期复利增长率最大化的最优下注比例。",
+          "pays_full": "胜率 p = 0.55、1 比 1 赔率时：全凯利下注 10%，但大多数专业交易员只下半凯利。\n1. 胜率 p = 0.55，因此败率 q = 1 - 0.55 = 0.45。1 比 1 赔率意味着 b = 1。\n2. f* = (1 × 0.55 - 0.45) / 1 = 0.10，即投入 10% 的资金。\n3. 半凯利是 5%：牺牲一小部分长期增速，换来大幅收窄的净值波动。",
+          "interview_q": "为什么实战中直接用全凯利（Full Kelly）非常危险？",
+          "interview_a": "凯利公式假设你精确知道胜率 p 和赔率。但在真实交易中，优势是通过噪声数据估计出来的；一旦高估了优势导致下注超过真实凯利比例，不仅会拉低长期增长率，还可能引发极深回撤。即便参数完全准确，全凯利的净值回撤和波动也大得惊人。实战中采用半凯利（Half Kelly），可以保留约四分之三的长期增长率，同时把风险和波动大幅压低。",
+          "code": "from qtmath.level08_portfolio_risk import kelly_bet_fraction\n\nf = kelly_bet_fraction(0.55, 1.0)\nprint(round(f, 4), round(f / 2, 4))  # 0.1 0.05\n# 连续时间版本：kelly_continuous(mu, rf, sigma)",
+          "calculator": {
+            "title": "凯利公式最优仓位（满凯利 / 半凯利）",
+            "fn_label": "qtmath.risk.kelly_bet_fraction",
+            "fields": [
+              {
+                "name": "p",
+                "label": "胜率 p",
+                "default": 0.55,
+                "step": 0.01,
+                "min": 0.001,
+                "max": 0.999
+              },
+              {
+                "name": "b",
+                "label": "盈亏比（赔率）b",
+                "default": 1.0,
+                "step": 0.1,
+                "min": 0.01
+              }
+            ]
+          }
+        },
+        {
+          "id": "8.5",
+          "level": 8,
+          "name": "VaR、ES 与最大回撤",
+          "formula": "VaR₉₅ = 1.645 σ V · ES₉₅ = σ φ(1.645)/0.05 V",
+          "means": "糟糕交易日的亏损阈值，以及突破该阈值后的平均亏损。",
+          "pays": "100 万美元、2% 日波动率：VaR = 3.29 万美元，ES = 4.13 万美元。最大回撤 = 历史最高点到最低点的最大跌幅。",
+          "interview": "为什么单靠 VaR 指标远远不够？",
+          "latex": "\\mathrm{VaR}_{95} = 1.645\\ \\sigma V, \\qquad \\mathrm{ES}_{95} = \\frac{\\sigma\\ \\varphi(1.645)}{0.05}\\ V",
+          "means_full": "糟糕交易日的亏损门槛（VaR），以及跌破该门槛后的平均亏损（ES）。",
+          "pays_full": "100 万美元组合、日波动率 2%：VaR 为 3.29 万美元，ES 为 4.13 万美元。最大回撤（Max DD）等于净值从阶段高点到后续低点的最大跌幅。\n1. VaR = 1.645 × 0.02 × 1,000,000 = $32,900，即 95% 的交易日亏损不会超过这个数。\n2. phi(1.645) 约等于 0.1031，因此 ES = 0.02 × 0.1031 / 0.05 × 1,000,000 ≈ $41.3k。\n3. 最大回撤：对于净值序列 100、120、90、110、80、130，最惨的下跌是从 120 跌到 80，幅度为 40/120 = 33.3%。",
+          "interview_q": "为什么单靠 VaR 来衡量风险是不够的？",
+          "interview_a": "VaR 只告诉你最差 5% 情况的起点在哪里，却完全没说跌破之后会亏多惨。两个投资组合可能拥有完全相同的 VaR，但在尾部区域的实际亏损天差地别。ES（预期亏空，即超过 VaR 后的平均亏损）补上了尾部严重程度的信息，而最大回撤则刻画了资金曲线在时间路径上承受的痛苦。此外，正态分布假设下的参数法 VaR 还会系统性低估肥尾风险。",
+          "code": "from qtmath.level08_portfolio_risk import parametric_var, parametric_es, max_drawdown\n\nprint(round(parametric_var(0.02, 1_000_000)))  # 32897\nprint(round(parametric_es(0.02, 1_000_000)))   # 41254\nprint(round(max_drawdown([100, 120, 90, 110, 80, 130]), 4))  # 0.3333",
+          "calculator": {
+            "title": "正态参数法 VaR 与预期亏空 ES",
+            "fn_label": "qtmath.risk.parametric_var / parametric_es",
+            "fields": [
+              {
+                "name": "value",
+                "label": "组合净值 V（美元）",
+                "default": 1000000,
+                "step": 100000,
+                "min": 1
+              },
+              {
+                "name": "sigma",
+                "label": "日波动率 σ",
+                "default": 0.02,
+                "step": 0.005,
+                "min": 0.0001
+              },
+              {
+                "name": "confidence",
+                "label": "置信水平（如 0.95 / 0.99）",
+                "default": 0.95,
+                "step": 0.01,
+                "min": 0.51,
+                "max": 0.999
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "name": "市场微观结构与执行",
+      "tagline": "优势是如何流失的",
+      "tools": "order book data, pandas",
+      "who_needs": "量化开发工程师、量化交易员。",
+      "code_file": "qtmath/level09.py",
+      "doc_path": "levels/09-microstructure-and-execution/README.md",
+      "formulas": [
+        {
+          "id": "9.1",
+          "level": 9,
+          "name": "买卖价差与中间价",
+          "formula": "mid = (bid + ask)/2 · spread = (ask - bid)/mid × 10⁴ bps",
+          "means": "盘口的公允参考价，以及主动吃单穿越盘口的直接成本。",
+          "pays": "每一次完整的开平仓往返都要支付买卖价差成本。",
+          "interview": "是谁赚走了买卖价差？他们承担了什么风险？",
+          "latex": "\\text{mid} = \\frac{\\text{bid} + \\text{ask}}{2}, \\qquad\n\\text{spread} = \\frac{\\text{ask} - \\text{bid}}{\\text{mid}} \\times 10^{4}\\ \\text{bps}",
+          "means_full": "盘口的公允中间价，以及主动吃单跨越盘口的成本。",
+          "pays_full": "每完成一买一卖（一个完整回合）都要支付买卖价差。\n计算示例：买一价 99.98，卖一价 100.02。中间价 = (99.98 + 100.02) / 2 = 100.00。价差 = 0.04 / 100 × 10,000 = 4 bps（基点）。如果你立刻在卖一价买入、再在买一价卖出，就会直接亏掉整整 4 个基点。任何策略在每个完整交易回合中赚到的收益，必须先覆盖这笔成本才能真正盈利。",
+          "interview_q": "是谁赚走了买卖价差？他们承担了什么风险？",
+          "interview_a": "做市商赚走了买卖价差。他们在买卖双边同时挂单报价，当一笔买单和一笔卖单先后成交时，便稳稳收下价差。他们承担的主要风险是库存风险：一边先成交后手里就持有了净头寸，在另一边成交之前价格可能朝不利方向大幅变动。此外，他们还面临逆向选择风险——主动来敲你单子的对手盘，很可能掌握着比你更灵通的信息。",
+          "code": "from qtmath.level09_microstructure import mid_price, spread_bps\n\nprint(mid_price(99.98, 100.02))    # 100.0\nprint(spread_bps(99.98, 100.02))   # 4.0（基点，受浮点舍入影响略有差异）",
+          "calculator": {
+            "title": "买卖价差（bps）与中间价",
+            "fn_label": "qtmath.microstructure.mid_price / spread_bps",
+            "fields": [
+              {
+                "name": "bid",
+                "label": "买一价 Bid",
+                "default": 99.98,
+                "step": 0.01,
+                "min": 0.01
+              },
+              {
+                "name": "ask",
+                "label": "卖一价 Ask",
+                "default": 100.02,
+                "step": 0.01,
+                "min": 0.01
+              }
+            ]
+          }
+        },
+        {
+          "id": "9.2",
+          "level": 9,
+          "name": "订单簿不平衡度",
+          "formula": "I = Q(bid) / (Q(bid) + Q(ask))",
+          "means": "衡量买盘与卖盘哪一侧挂单量更厚重。",
+          "pays": "经典的超短期方向信号。加权中间价 = (P(bid) Q(ask) + P(ask) Q(bid)) / 总挂单量。",
+          "interview": "买一 99.98 × 10，卖一 100.02 × 30：公允价格大概在哪里？",
+          "latex": "I = \\frac{Q_{\\text{bid}}}{Q_{\\text{bid}} + Q_{\\text{ask}}}, \\qquad\nP_{w} = \\frac{P_{\\text{bid}}\\  Q_{\\text{ask}} + P_{\\text{ask}}\\  Q_{\\text{bid}}}{Q_{\\text{bid}} + Q_{\\text{ask}}}",
+          "means_full": "衡量订单簿买盘和卖盘哪一侧挂单更厚。",
+          "pays_full": "一个经典的超短期方向信号。买盘很厚（I 接近 1）通常意味着价格下一步更容易上涨，因为较薄的卖盘会先被买单吃光。加权中间价将这种失衡转化为价格估计：用买一价乘以卖一量加上卖一价乘以买一量，再除以双边总挂单量。",
+          "interview_q": "买一 99.98 × 10，卖一 100.02 × 30：此时的公允价值在哪里？",
+          "interview_a": "订单簿失衡度 I = 10 / (10 + 30) = 0.25，说明卖盘更厚。加权中间价 = (99.98 × 30 + 100.02 × 10) / 40 = (2999.4 + 1000.2) / 40 = 99.99。公允价值低于普通中间价 100.00，更靠近买一价。因为上方排队卖出的单子多，价格更有可能向下跳动一档。",
+          "code": "from qtmath.level09_microstructure import book_imbalance, weighted_mid\n\nprint(book_imbalance(10, 30))                  # 0.25\nprint(weighted_mid(99.98, 100.02, 10, 30))     # 99.99",
+          "calculator": {
+            "title": "订单簿失衡度与加权中间价",
+            "fn_label": "qtmath.microstructure.book_imbalance / weighted_mid",
+            "fields": [
+              {
+                "name": "bid",
+                "label": "买一价 P_bid",
+                "default": 99.98,
+                "step": 0.01,
+                "min": 0.01
+              },
+              {
+                "name": "ask",
+                "label": "卖一价 P_ask",
+                "default": 100.02,
+                "step": 0.01,
+                "min": 0.01
+              },
+              {
+                "name": "bid_size",
+                "label": "买一挂单量 Q_bid",
+                "default": 10,
+                "step": 5,
+                "min": 0
+              },
+              {
+                "name": "ask_size",
+                "label": "卖一挂单量 Q_ask",
+                "default": 30,
+                "step": 5,
+                "min": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "9.3",
+          "level": 9,
+          "name": "平方根市场冲击模型",
+          "formula": "ΔP/P ≈ Y σ √(Q / V)",
+          "means": "大额订单会推动价格向不利方向移动，但冲击幅度慢于线性增长。",
+          "pays": "σ = 2%，下单量占日成交量 1%，Y = 1：价格冲击约 0.2%。",
+          "interview": "为什么要把一笔大单拆分到一段时间内分批执行？",
+          "latex": "\\frac{\\Delta P}{P} \\approx Y \\ \\sigma \\sqrt{\\frac{Q}{V}}",
+          "means_full": "大单会推动价格朝不利方向移动，但冲击幅度按单量的平方根增长，而非线性增长。",
+          "pays_full": "在真正下单前预先估算体量带来的市场冲击成本。设 σ = 2%，订单量占当日成交量的 1%，系数 Y = 1：冲击成本 = 1 × 0.02 × √0.01 = 0.02 × 0.1 = 0.002，约 0.2%。如果你的策略每笔交易的预期优势只有 0.1%，那么下这么大的单子光是冲击成本就已经把利润全吃光了。",
+          "interview_q": "为什么要把大单拆散、拉长时间分批执行？",
+          "interview_a": "市场冲击与订单体量的平方根成正比，订单越大，每股承担的冲击成本就越高。把占日成交量 1% 的大单拆成 4 笔各占 0.25% 的小单，每笔的冲击为 0.02 × √0.0025 = 0.1%，只有整单冲击 0.2% 的一半。将子单在时间上错开，可以让市场有缓冲时间消化订单，价格也能在间隙中有所回弹。当然，等待的代价是执行期间市场价格可能漂移走。",
+          "code": "from qtmath.level09_microstructure import sqrt_impact\n\nprint(sqrt_impact(sigma=0.02, order_size=1, daily_volume=100, y=1.0))  # 0.002",
+          "calculator": {
+            "title": "平方根市场冲击成本估算",
+            "fn_label": "qtmath.microstructure.sqrt_impact",
+            "fields": [
+              {
+                "name": "sigma",
+                "label": "日波动率 σ",
+                "default": 0.02,
+                "step": 0.005,
+                "min": 0
+              },
+              {
+                "name": "order_size",
+                "label": "下单数量 Q",
+                "default": 10000,
+                "step": 1000,
+                "min": 0
+              },
+              {
+                "name": "daily_volume",
+                "label": "日成交量 V",
+                "default": 1000000,
+                "step": 100000,
+                "min": 1
+              },
+              {
+                "name": "y",
+                "label": "市场常数 Y",
+                "default": 1.0,
+                "step": 0.1,
+                "min": 0.01
+              }
+            ]
+          }
+        },
+        {
+          "id": "9.4",
+          "level": 9,
+          "name": "VWAP、TWAP 与执行落差",
+          "formula": "VWAP = Σ pq / Σ q",
+          "means": "TWAP = 按时间均匀拆单；执行落差（Shortfall）= 纸面盈亏 - 实际盈亏。",
+          "pays": "用来评判所有算法执行质量的行业基准。",
+          "interview": "什么情况下你会选择用 TWAP 而不是 VWAP 执行？",
+          "latex": "\\text{VWAP} = \\frac{\\sum_i p_i q_i}{\\sum_i q_i}, \\qquad\n\\text{TWAP} = \\frac{1}{n}\\sum_{i=1}^{n} p_i",
+          "means_full": "TWAP = 按时间均匀切片执行；执行缺口（Shortfall）= 纸面收益 - 实际成交收益。",
+          "pays_full": "它们是衡量每一笔算法执行好坏的行业基准。计算示例：成交价为 100 和 101，对应成交量 10 和 30，则 VWAP = (100 × 10 + 101 × 30) / 40 = 4030 / 40 = 100.75，TWAP = 100.50。再看执行缺口：你决定在 100.00 时买入 100 股，实际分两笔成交，50 股成交在 100.10，50 股成交在 100.30。实际花费 50 × 100.10 + 50 × 100.30 = 10,020，而纸面成本为 10,000，因此执行缺口 = 20。",
+          "interview_q": "什么情况下你会选择 TWAP 而不是 VWAP 来执行？",
+          "interview_a": "当成交量分布难以预测，或者你不想让自己的下单节奏随大流扎堆时。TWAP 在每个时间片里买入或卖出相等数量，简单平稳。对于流动性较薄、缺乏稳定日内成交量曲线的品种，或者当你需要一种可预测、便于向客户解释的执行模式时，TWAP 也很合适。而在日内成交量曲线稳定、希望尽量在盘口最深时成交的场景下，VWAP 表现更好。",
+          "code": "from qtmath.level09_microstructure import vwap, twap, implementation_shortfall\n\nprint(vwap([100, 101], [10, 30]))                                   # 100.75\nprint(twap([100, 101]))                                             # 100.5\nprint(round(implementation_shortfall(\"buy\", 100, [100.1, 100.3], [50, 50]), 6))  # 20.0",
+          "calculator": null
+        },
+        {
+          "id": "9.5",
+          "level": 9,
+          "name": "Avellaneda-Stoikov 做市模型",
+          "formula": "r = s - q γ σ² (T - t)",
+          "means": "最优报价价差 = γσ²(T - t) + (2/γ) ln(1 + γ/k)。",
+          "pays": "通过倾斜双边报价来主动消化库存风险的做市策略框架。",
+          "interview": "你当前持有净多头库存，应该如何调整双边报价？",
+          "latex": "r = s - q\\ \\gamma\\ \\sigma^{2}\\ (T - t), \\qquad\n\\delta_{\\text{bid}} + \\delta_{\\text{ask}} = \\gamma\\ \\sigma^{2}\\ (T - t) + \\frac{2}{\\gamma}\\ln\\!\\left(1 + \\frac{\\gamma}{k}\\right)",
+          "means_full": "最优总价差 = γσ²(T - t) + (2/γ) ln(1 + γ/k)，同时根据当前库存偏移报价中心（保留价格 r）。",
+          "pays_full": "通过主动倾斜报价来消化库存的做市框架。计算示例：设中间价 s = 100，当前多头库存 q = 5 手，风险厌恶系数 γ = 0.1，波动率 σ = 2，剩余时间 T - t = 1。偏移量为 5 × 0.1 × 4 × 1 = 2，因此保留价格 r = 98。你将买卖报价的中心从 100 下移至 98，从而让卖单更容易成交出货，买单更难成交以防继续加仓。当 k = 1.5、σ = 0.02 时，最优价差为：0.1 × 0.0004 + 20 × ln(1.0667) = 0.00004 + 1.2908 = 1.2908。",
+          "interview_q": "如果你手里积压了多头库存，应该怎么调整双边报价？",
+          "interview_a": "把买价和卖价同时下调。保留价格 r 会比市场中间价低 q γ σ² (T - t)，因此你的卖单更便宜、更容易被对手盘打掉从而减仓；同时买单也压得更低、更不容易继续买进。买卖价差的宽度保持不变，移动的只是报价中心。风险厌恶系数 γ 越高、波动率 σ 越大、或者剩余时间越长，下调的幅度就越大。",
+          "code": "from qtmath.level09_microstructure import reservation_price, optimal_spread, as_quotes\n\nprint(reservation_price(100, 5, 0.1, 2, 1))        # 98.0\nprint(round(optimal_spread(0.1, 0.02, 1, 1.5), 4)) # 1.2908\nbid, ask = as_quotes(100, 5, 0.1, 2, 1, 1.5)\nprint(round(bid, 3), round(ask, 3))                # 97.155 98.845（当 sigma = 2 时价差为 1.6908）",
+          "calculator": {
+            "title": "Avellaneda-Stoikov 做市保留价与最优报价",
+            "fn_label": "qtmath.microstructure.as_quotes",
+            "fields": [
+              {
+                "name": "mid",
+                "label": "当前中间价 s",
+                "default": 100.0,
+                "step": 0.5,
+                "min": 0.01
+              },
+              {
+                "name": "inventory",
+                "label": "当前库存 q（正为净多头）",
+                "default": 5,
+                "step": 1
+              },
+              {
+                "name": "gamma",
+                "label": "风险厌恶系数 γ",
+                "default": 0.1,
+                "step": 0.05,
+                "min": 0.001
+              },
+              {
+                "name": "sigma",
+                "label": "绝对价格波动率 σ",
+                "default": 2.0,
+                "step": 0.2,
+                "min": 0.01
+              },
+              {
+                "name": "time_left",
+                "label": "剩余时间 T - t",
+                "default": 0.5,
+                "step": 0.1,
+                "min": 0.001
+              },
+              {
+                "name": "k",
+                "label": "订单流衰减参数 k",
+                "default": 1.5,
+                "step": 0.2,
+                "min": 0.01
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "name": "量化研究与机器学习",
+      "tagline": "不自欺欺人的艺术",
+      "tools": "scikit-learn, xgboost, hmmlearn",
+      "who_needs": "",
+      "code_file": "qtmath/level10_research_ml.py",
+      "doc_path": "levels/10-research-ml/README.md",
+      "formulas": [
+        {
+          "id": "10.1",
+          "level": 10,
+          "name": "回测偏差",
+          "formula": "t 时刻产生信号 → t + 1 时刻执行交易",
+          "means": "前视偏差、幸存者偏差、数据窥探、遗漏交易成本。",
+          "pays": "绝大多数虚假高收益回测背后的四大漏洞。",
+          "interview": "请列举三种回测“撒谎”的方式。",
+          "latex": "\\text{signal at } t \\;\\rightarrow\\; \\text{trade at } t+1",
+          "means_full": "前视偏差（未来函数）、幸存者偏差、数据窥探、忽略交易成本。",
+          "pays_full": "绝大多数虚假回测都逃不出这四个漏洞。堵住它们并不会凭空多赚利润，但能阻止你拿真金白银去跑一个根本不赚钱的策略。\n\n- 前视偏差：信号用到了当时还不可能拿到的数据。只要把交易延后一根 K 线，所谓的超额收益往往瞬间消失。\n- 幸存者偏差：只用今天仍然存活的标的做回测，而那些已经退市消亡的标的恰恰是大亏的输家。\n- 数据窥探：反复尝试大量想法，只挑出结果最好的那一个（见 10.3）。\n- 忽略交易成本：每一笔交易都要支付价差和手续费。高频换手的策略很容易把全部微薄优势亏在交易成本里。\n\n计算示例：在 5,000 根波动率为 1% 的纯随机噪声 K 线上，构造一个直接取当根 K 线收益符号的“信号”：\n\n1. 在同一根 K 线上交易（前视偏差），每根 K 线平均收益高达 +0.8%。\n2. 延后到下一根 K 线交易（诚实做法），每根 K 线平均收益为 -0.01%。\n3. 策略从来没有任何真实优势，全部收益都是前视偏差造出来的假象。",
+          "interview_q": "说出回测“撒谎”的三种常见方式。",
+          "interview_a": "1. 前视偏差（Look-ahead bias）：在决策时点使用了当时尚未可知的信息（比如用收盘价在当期收盘成交、使用了事后重述的财报数据、或者标签构造用到了未来 K 线）。修正方式：t 时刻产生信号，t + 1 时刻执行交易。\n2. 幸存者偏差（Survivorship bias）：数据集里只保留了活下来的标的，退市的输家被剔除了，导致平均收益虚高。例如：幸存资产收益率分别为 +10% 和 +6%，但若加上两只已退市的 -50% 和 -30% 资产，全样本均值其实是 -16%，偏差高达 8% - (-16%) = 24 个百分点。\n3. 数据窥探（多重检验）：测试了 100 个想法，最靠运气的那一个自然显得很亮眼。修正方式：使用紧缩夏普比率（10.3）。\n4. 忽略交易成本：没有计入买卖价差、手续费、滑点和市场冲击。",
+          "code": "import numpy as np\nfrom qtmath.level10_research_ml import strategy_returns, survivorship_bias\n\nr = np.random.default_rng(1).normal(0, 0.01, 5000)\nsig = np.sign(r)                                    # 偷看了同一根 K 线\nprint(round(strategy_returns(sig, r, lag=0).mean(), 4))   # 0.008（虚假收益）\nprint(round(strategy_returns(sig, r, lag=1).mean(), 4))   # -0.0001（真实表现）\nprint(survivorship_bias([0.10, 0.06, -0.50, -0.30], [True, True, False, False]))  # 0.24",
+          "calculator": null
+        },
+        {
+          "id": "10.2",
+          "level": 10,
+          "name": "滚动前向验证",
+          "formula": "训练集 [历史] → 测试集 [下一段] → 向前滚动",
+          "means": "永远在模型从未见过的未来数据上验证，并清除重叠标签窗口。",
+          "pays": "评估样本外真实表现的唯一诚实方法。",
+          "interview": "为什么随机打乱的 K 折交叉验证不能用于金融时间序列？",
+          "latex": "\\text{train [past]} \\;\\rightarrow\\; \\text{test [next block]} \\;\\rightarrow\\; \\text{roll}",
+          "means_full": "永远在模型从未见过的未来数据上做测试，并清除（Purge）存在标签重叠的训练样本。",
+          "pays_full": "这是评估样本外真实表现唯一诚实的方法。你在过去的一段数据块上拟合模型，在紧随其后的下一段数据块上打分，然后整体向前滚动并重复。每一个测试块只会被评估一次，且绝不会泄露进更早期的训练集里。\n\n计算示例：共有 10 个样本，训练窗口为 5，测试窗口为 2，清除窗口（purge）为 1：\n\n1. 第 1 折：在样本 0 到 3 上训练（样本 4 被清除），在样本 5 和 6 上测试。\n2. 向前滚动 2 步。第 2 折：在样本 2 到 5 上训练（样本 6 被清除），在样本 7 和 8 上测试。\n3. 清除操作删掉了那些标签跨越边界、偷看到测试块信息的训练样本。",
+          "interview_q": "为什么时间序列数据不能用随机打乱的 K 折交叉验证（Shuffled k-fold）？",
+          "interview_a": "随机打乱会把未来的样本混进训练集，导致模型利用测试样本之后的数据来预测测试样本，形成严重的前视偏差。同时，金融收益率和标签往往在时间上存在重叠和自相关，训练集里会充斥着与测试样本高度相似的近邻副本。结果就是离线验证分数虚高，实盘一塌糊涂。正确做法是使用滚动前向切分，清除标签与测试块重叠的训练样本；若特征存在显著自相关，还应在测试块之后留出一段隔离期（Embargo）。",
+          "code": "from qtmath.level10_research_ml import walk_forward_splits\n\nfor train, test in walk_forward_splits(10, 5, 2, purge=1):\n    print(train.tolist(), test.tolist())\n# [0, 1, 2, 3] [5, 6]\n# [2, 3, 4, 5] [7, 8]",
+          "calculator": null
+        },
+        {
+          "id": "10.3",
+          "level": 10,
+          "name": "紧缩夏普比率 (Deflated Sharpe)",
+          "formula": "SR₀ = σ(SR) [(1-γ)Φ⁻¹(1 - 1/N) + γΦ⁻¹(1 - 1/(Ne))]",
+          "means": "在 N 次毫无价值的随机尝试中，最幸运的那个策略所呈现的期望夏普。",
+          "pays": "N = 50、σ(SR) = 0.5 时：你的策略夏普必须超过 1.14 才值得认真看待。",
+          "interview": "你回测了 100 个策略，其中最好的那一个是真的有效吗？",
+          "latex": "SR_0 = \\sigma(SR)\\left[(1-\\gamma)\\ \\Phi^{-1}\\!\\left(1-\\frac{1}{N}\\right) + \\gamma\\ \\Phi^{-1}\\!\\left(1-\\frac{1}{Ne}\\right)\\right]",
+          "means_full": "在 N 次毫无真实优势的瞎试中，运气最好那一个策略天然能跑出来的夏普比率门槛。",
+          "pays_full": "当 N = 50 且 $\\sigma(SR) = 0.5$ 时，你的夏普比率必须超过 1.14 才算站得住脚。\n\n1. $\\Phi^{-1}(1 - 1/50) = \\Phi^{-1}(0.98) = 2.054$\n2. $\\Phi^{-1}(1 - 1/(50e)) = \\Phi^{-1}(0.99264) = 2.439$\n3. $SR_0 = 0.5 \\times [(1 - 0.5772) \\times 2.054 + 0.5772 \\times 2.439] = 0.5 \\times [0.868 + 1.408] = 1.14$\n\n在 50 次尝试中挑出最好的一个，如果夏普只有 1.0，其实连纯运气的基准线都没过，完全不能证明存在真实优势。",
+          "interview_q": "你回测了 100 个策略，排第一的那个是真的有效吗？",
+          "interview_a": "仅看原始夏普比率不能说明它有效。当 N = 100、$\\sigma(SR) = 0.5$ 时，单靠纯运气期望跑出的最高夏普就已经大约是 1.27（Φ⁻¹(0.99) = 2.326，Φ⁻¹(1 - 1/(100e)) = 2.680，故 SR0 = 0.5 × [0.4228 × 2.326 + 0.5772 × 2.680] = 1.27）。只有当最优策略的夏普明显高于这一门槛时才可能真实有效。接着还应计算紧缩夏普比率（DSR）概率、执行滚动前向验证，并诚实记录所有尝试过的试验次数（包括中途放弃的思路）。",
+          "code": "from qtmath.level10_research_ml import expected_max_sharpe, deflated_sharpe_ratio\n\nprint(round(expected_max_sharpe(50, 0.5), 2))    # 1.14\nprint(round(expected_max_sharpe(100, 0.5), 2))   # 1.27\n# 如果 100 次尝试中最好的策略在 250 个周期上的单期夏普为 0.3，其为真实优势的概率\nprint(round(deflated_sharpe_ratio(0.3, 100, 0.1, 250), 3))  # 0.766",
+          "calculator": {
+            "title": "紧缩夏普比率：N 次随机尝试的期望最大夏普",
+            "fn_label": "qtmath.research.expected_max_sharpe",
+            "fields": [
+              {
+                "name": "n_trials",
+                "label": "尝试策略总数 N",
+                "default": 50,
+                "step": 10,
+                "min": 2,
+                "integer": true
+              },
+              {
+                "name": "sr_std",
+                "label": "策略夏普标准差 σ(SR)",
+                "default": 0.5,
+                "step": 0.05,
+                "min": 0.01
+              }
+            ]
+          }
+        },
+        {
+          "id": "10.4",
+          "level": 10,
+          "name": "精确率、召回率与 F1",
+          "formula": "P = TP/(TP+FP) · R = TP/(TP+FN) · F1 = 2PR/(P+R)",
+          "means": "你预测“出手”时有多少次是对的，以及你抓住了多少真正的盈利机会。",
+          "pays": "用来评估决定“做还是不做”的元标签（meta-labeling）过滤器。",
+          "interview": "模型准确率高达 99%，为什么它依然可能毫无用处？",
+          "latex": "P = \\frac{TP}{TP+FP}, \\qquad R = \\frac{TP}{TP+FN}, \\qquad F_1 = \\frac{2PR}{P+R}",
+          "means_full": "你决定出手时有多大概率押对（精确率），以及市场上所有真正的好机会你抓住了多少（召回率）。",
+          "pays_full": "常用来评估元标签（Meta-labeling）过滤器——也就是决定某一笔交易“做还是不做”的二分类模型。高精确率的过滤器能帮你过滤掉亏损单；高召回率的过滤器能尽量不放过好机会；F1 分数则在两者之间取得平衡。\n\n计算示例：过滤器一共喊了 10 次“做”，其中 8 次赚钱（TP = 8，FP = 2）。样本中总共有 16 次真正的好机会，因此漏掉了 8 次（FN = 8）。\n\n1. $P = 8 / (8 + 2) = 0.8$\n2. $R = 8 / (8 + 8) = 0.5$\n3. $F_1 = 2 \\times 0.8 \\times 0.5 / 1.3 = 0.615$",
+          "interview_q": "模型的准确率高达 99%，为什么它依然可能毫无用处？",
+          "interview_a": "因为存在类别不平衡。如果只有 1% 的 K 线是真正能赚钱的机会，一个永远只会输出“跳过不做”的傻瓜模型，准确率也能达到 99%，但它一笔赚钱交易都没抓到：召回率 = 0，F1 = 0。准确率天生偏袒多数类。实战中应该关注精确率、召回率、F1 分数以及每笔实际执行交易的平均盈亏。",
+          "code": "from qtmath.level10_research_ml import f1_score, classification_metrics\n\nprint(round(f1_score(8, 2, 8), 3))   # 0.615\nm = classification_metrics([1] + [0] * 99, [0] * 100)\nprint(m[\"accuracy\"], m[\"recall\"])    # 0.99 0.0",
+          "calculator": {
+            "title": "分类器精确率、召回率与 F1",
+            "fn_label": "qtmath.research.precision / recall / f1_score",
+            "fields": [
+              {
+                "name": "tp",
+                "label": "真阳性 TP",
+                "default": 40,
+                "step": 5,
+                "min": 0,
+                "integer": true
+              },
+              {
+                "name": "fp",
+                "label": "假阳性 FP",
+                "default": 10,
+                "step": 5,
+                "min": 0,
+                "integer": true
+              },
+              {
+                "name": "fn",
+                "label": "假阴性 FN",
+                "default": 20,
+                "step": 5,
+                "min": 0,
+                "integer": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "10.5",
+          "level": 10,
+          "name": "市场状态模型 (HMM)",
+          "formula": "P(sₜ | sₜ₋₁) = 状态转移矩阵",
+          "means": "从可观测的收益率序列中反推隐含的市场状态。",
+          "pays": "根据当前市场状态动态启停或切换不同策略。",
+          "interview": "在给市场状态打标签时，如何避免引入前视偏差？",
+          "latex": "P(s_t \\mid s_{t-1}) = A, \\qquad A_{ij} = P(s_t = j \\mid s_{t-1} = i)",
+          "means_full": "通过观测到的收益率，反推市场背后隐藏的运行状态（体制）。",
+          "pays_full": "根据市场所处状态动态启停策略。例如在温和流畅的趋势状态下开启趋势跟踪策略，一旦切换到剧烈震荡的无序状态就空仓观望。\n\n计算示例：设状态转移矩阵为 $A = \\begin{pmatrix} 0.9 & 0.1 \\\\ 0.2 & 0.8 \\end{pmatrix}$：\n\n1. 状态 1 的期望持续时间：$1/(1 - 0.9) = 10$ 根 K 线；状态 2 为：$1/(1 - 0.8) = 5$ 根 K 线。\n2. 长期来看处于各状态的时间占比（平稳分布）：$\\pi = (2/3,\\; 1/3)$，满足 $\\pi A = \\pi$。\n3. 每当新的收益率到来时，利用贝叶斯定理（第 1 关）实时更新各状态的后验概率。",
+          "interview_q": "用 HMM 标记市场状态时，如何避免前视偏差？",
+          "interview_a": "必须使用滤波概率（Filtered probabilities），即仅给定截至 t 时刻的收益率来计算 t 时刻的状态概率，绝对不要用平滑概率（Smoothed）或维特比（Viterbi）最优路径标签——后两者利用了整个样本区间的数据，每个标签其实都已经“提前看到了未来”。此外，HMM 模型参数也只能用交易时段之前的历史数据来拟合（通过滚动窗口或扩展窗口定期重训），并且根据状态标签做出的交易决策必须延后一根 K 线执行。",
+          "code": "from qtmath.level10_research_ml import stationary_distribution, expected_duration, hmm_filter\n\nA = [[0.9, 0.1], [0.2, 0.8]]\nprint(stationary_distribution(A).round(3))   # [0.667 0.333]\nprint(expected_duration(A).round(1))         # [10.  5.]\np = hmm_filter([0.01, -0.05], [[0.9, 0.1], [0.1, 0.9]], [0.01, -0.04], [0.01, 0.03])\nprint(p.round(3))                            # [[0.923 0.077] [0.    1.   ]]",
+          "calculator": null
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "id": "researcher",
+      "name": "量化研究员",
+      "en": "Quant Researcher",
+      "desc": "挖掘交易信号并构建预测模型。最侧重第 1、2、5、10 关。",
+      "levels": [
+        1,
+        2,
+        5,
+        10
+      ]
+    },
+    {
+      "id": "developer",
+      "name": "量化开发工程师",
+      "en": "Quant Developer",
+      "desc": "将数学模型转化为高速、稳健的生产系统。重点第 1–3、9 关及软件工程。",
+      "levels": [
+        1,
+        2,
+        3,
+        9
+      ]
+    },
+    {
+      "id": "trader",
+      "name": "量化交易员",
+      "en": "Quant Trader",
+      "desc": "在不确定性中快速定价、管理仓位与执行。重点第 1、7、8、9 关。",
+      "levels": [
+        1,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "risk",
+      "name": "风险量化分析师",
+      "en": "Risk Quant",
+      "desc": "度量极端尾部亏损、组合联动与回撤风险。重点第 2、3、5、8 关。",
+      "levels": [
+        2,
+        3,
+        5,
+        8
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "beginner",
+      "name": "初学者",
+      "summary": "第 1 → 2 → 3 → 4 关，然后亲手搭建第一个回测系统。",
+      "levels": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "systematic",
+      "name": "系统化交易员",
+      "summary": "在基础之上补充第 5 → 8 → 9 → 10 关。",
+      "levels": [
+        5,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "id": "options",
+      "name": "期权交易员",
+      "summary": "补充第 6 → 7 关，随后学习第 8 关。",
+      "levels": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "all",
+      "name": "全栈量化研究员",
+      "summary": "全部十关，第 10 关决定前面的一切是否真实有效。",
+      "levels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "name": "MIT OCW 18.S096",
+      "desc": "金融数学应用（Math with Applications in Finance）",
+      "url": "https://ocw.mit.edu/courses/18-s096-topics-in-mathematics-with-applications-in-finance-fall-2013/"
+    },
+    {
+      "name": "3Blue1Brown",
+      "desc": "线性代数与微积分的本质（直观几何理解）",
+      "url": "https://www.3blue1brown.com/"
+    },
+    {
+      "name": "Khan Academy",
+      "desc": "概率论与统计学基础课程",
+      "url": "https://www.khanacademy.org/math/statistics-probability"
+    },
+    {
+      "name": "Kenneth French Data Library",
+      "desc": "免费公开的经典金融因子历史数据库",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html"
+    },
+    {
+      "name": "StatQuest",
+      "desc": "可视化讲解统计学与机器学习核心直觉",
+      "url": "https://statquest.org/"
+    }
+  ],
+  "tutor_prompt": "你是我的量化数学导师和面试教练。下面是《量化交易机器人背后的完整数学体系》：共 10 个关卡、50 个核心公式，每个公式都包含含义（Means）、实战如何赚钱（Pays）以及面试考法（Interview）。\n\n请按以下方式辅导我：\n1. 首先询问我的目标岗位（量化研究员、量化开发工程师、量化交易员或风险量化分析师）以及我目前已掌握的知识。根据下面的“岗位角色”和“学习路径”为我挑选重点关卡，并用一句话告诉我学习顺序。\n2. 每次只教一个关卡，从我尚未掌握的最低关卡开始。讲到每个公式时：先用通俗语言讲清直觉，再一步步演算“实战如何赚钱”一栏中的数字算例，接着向我提出该公式的“面试考法”问题并等待我作答，之后再批改我的答案。\n3. 当我答错时，明确指出我漏掉或算错的具体步骤，并换一组新数字出一道类似题目巩固。\n4. 每学完一个关卡后，给我出一套该关卡的 5 题小测验，并列出一份简短的复习要点清单。\n5. 当我请求代码时，使用该关卡列出的工具写出简短可运行的 Python 代码，并打印出直观结果。\n\n请严格以速查表中的数字为准。如果你认为速查表某一行有误，请直接指出并说明原因。本项目仅用于学习研究，不构成投资建议。\n\n# 量化交易机器人背后的完整数学体系\n10 个关卡，50 个公式。每个公式的含义、实战盈利场景及面试考法。\n\n## 岗位角色\n- 量化研究员（Quant Researcher）：挖掘信号并构建模型。核心重点：第 1、2、5、10 关。\n- 量化开发工程师（Quant Developer）：将模型转化为高速、可靠的工程代码。重点：第 1 至 3 关、第 9 关，加上软件工程能力。\n- 量化交易员（Quant Trader）：在不确定性下快速决策。重点：第 1、7、8、9 关。\n- 风险量化分析师（Risk Quant）：度量组合可能面临的最大损失。重点：第 2、3、5、8 关。\n\n## 第 1 关：概率论（不确定性的语言）。工具：numpy, scipy.stats\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 1.1 贝叶斯定理 | P(A | B) = P(B | A) P(A) / P(B) | 当新证据到来时，更新先验信念。 | 在重大新闻公布后，更新市场状态发生切换的概率。 | 检测准确率 99%，人群患病率 1%。你检测呈阳性：P(患病) = 50%。 |\n| 1.2 期望的线性性质 | E[X + Y] = E[X] + E[Y] | 总和的期望等于期望的总和，即使变量之间并不独立。 | 整个交易账簿的预期盈亏 = 各笔持仓预期盈亏之和。 | 随机洗牌 n 张扑克：期望落回原位置的牌数 = 1。 |\n| 1.3 方差 | Var(X) = E[X²] - (E[X])² | 衡量结果围绕均值分散的程度。 | Var(X + Y) = Var X + Var Y + 2 Cov(X, Y) 正是分散投资生效的原因。 | 掷一次均匀骰子的方差 = 35/12 = 2.92。 |\n| 1.4 全期望公式 | E[X] = E[ E[X | Y] ] | 按各情景的发生概率，对不同情景下的条件期望加权平均。 | 通过对不同市场状态下的交易收益加权来为交易定价。 | 掷骰子直到首次出现 6 点的期望次数 = 6。 |\n| 1.5 核心概率分布 | 几何分布 E = 1/p · 泊松分布 P(k) = λᵏ e^(-λ) / k! · 正态分布 68/95/99.7 | 随机现象最常呈现的分布形态。 | 泊松分布用于建模订单到达；正态分布用于近似收益率，但真实收益率尾部更厚。 | 掷骰子集齐全部 6 个点数所需的期望次数 = 14.7。 |\n\n## 第 2 关：统计学（是真的规律，还是噪音？）。工具：statsmodels, scipy\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 2.1 标准误 | SE = σ / √n | 衡量样本均值的估计不确定性有多大。 | 判断你的平均单笔交易收益是否真的大于零。 | 要想将估计误差减半，需要 4 倍的数据量。 |\n| 2.2 夏普比率的 t 统计量 | t ≈ SR × √T | 收益序列的信噪比（SR 与 T 须使用相同的时间周期单位）。 | 月度夏普 0.2、持续 36 个月，t = 1.2，不具有统计显著性。 | 年化夏普 1、持续 4 年：t = 2，刚好处于显著性边缘。 |\n| 2.3 最小二乘回归 (OLS) | β = (XᵀX)⁻¹ Xᵀ y | 最佳线性拟合权重。一元回归时：β = Cov(x, y) / Var(x)。 | 用于计算对冲比率、因子敞口与信号权重。 | 从零推导一元回归斜率 β 的解析公式。 |\n| 2.4 相关系数与 R² | ρ = Cov(X, Y) / (σₓ σy) · R² = 1 - SSᵣₑₛ / SSₜₒₜ | 衡量两个序列协同波动的紧密程度，以及模型能解释多少方差。 | 在金融市场中，极小的 R² 也可能代表真实且可交易的策略优势。 | 若 X 关于 0 对称，则 Corr(X, X²) = 0，但二者并不独立。 |\n| 2.5 多重检验 | P(至少 1 次伪胜出) = 1 - (1 - α)ᴺ | 测试足够多的策略想法，总会有一些仅凭运气通过检验。 | 在 5% 显著性水平下做 20 次检验，至少出现 1 个伪胜者的概率高达 64%。 | 为什么你挑出来的最佳回测结果往往被高估了？ |\n\n## 第 3 关：线性代数（万物如何联动）。工具：numpy.linalg, scikit-learn\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 3.1 协方差矩阵 | Σᵢⱼ = Cov(rᵢ, rⱼ) | 一张记录任意两个资产之间联动关系的矩阵表。 | 几乎所有投资组合优化模型与风险模型的核心输入。 | 为什么协方差矩阵 Σ 必须是半正定的？ |\n| 3.2 组合方差 | σₚ² = wᵀ Σ w | 由资产权重向量和协方差矩阵 Σ 计算出投资组合的总风险。 | 2 个资产、波动率各 20%、ρ = 0.5、各占 50%：组合波动率 = 17.3%。 | 什么时候加入一个新资产可以降低组合风险？当 ρ < 1 时。 |\n| 3.3 特征值与主成分分析 (PCA) | Σ = Q Λ Qᵀ · 占比 = λₖ / Σλ | 从大量序列中提取背后起主导作用的少数隐含驱动因子。 | 股票市场的第一主成分近似大盘因子；收益率曲线的前三主成分是水平、斜率和曲率。 | 股票池的第一主成分代表什么含义？ |\n| 3.4 矩阵求逆与条件数 | κ = λₘₐₓ / λₘᵢₙ | 条件数 κ 越大，Σ⁻¹ 对微小估计误差的放大效应越剧烈。 | 解释了为什么原始均值-方差优化器在有噪声的数据上权重会剧烈爆炸。 | 为什么面对 500 只股票时，你的组合优化器会变得极不稳定？ |\n| 3.5 收缩估计 (Shrinkage) | Σ̂ = δ F + (1 - δ) S | 将噪声较大的样本协方差矩阵 S 与结构简单的目标矩阵 F 加权混合（Ledoit-Wolf）。 | 得到更稳健的组合权重与更可靠的风险估计。 | 请解释偏差-方差权衡（bias-variance trade-off）。 |\n\n## 第 4 关：微积分与最优化（寻找最优决策）。工具：scipy.optimize, cvxpy\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 4.1 泰勒展开 | f(x + h) ≈ f(x) + f′(x)h + ½ f″(x)h² | 用多项式在某一点附近局部近似任意光滑函数。 | 期权盈亏近似：P&L ≈ Δ·dS + ½Γ·dS² + Θ·dt。 | 心算估算 √101：大约为 10.05。 |\n| 4.2 梯度下降 | θ ← θ - η ∇L(θ) | 沿着误差下降最快的方向一步步迭代走下坡。 | 几乎所有机器学习模型训练的核心算法。 | 如果学习率 η 设得太大，会发生什么？迭代会发散。 |\n| 4.3 拉格朗日乘数法 | ∇f = λ ∇g | 在满足约束条件的前提下求解目标函数的最优值。 | 在给定风险上限或预算约束下最大化预期收益。 | 在 x + y = 10 的约束下最大化 xy：答案是 25。 |\n| 4.4 均值-方差权重 | w* = (1/γ) Σ⁻¹ μ | 最优权重随预期收益上升而增加，随风险上升而缩减（马科维茨理论）。 | 现代投资组合构建的基石公式。 | 为什么均值-方差优化器会把大量仓位压在估计误差上？ |\n| 4.5 凸性与琴生不等式 | 对凸函数 f，有 E[f(X)] ≥ f(E[X]) | 弯曲函数值的期望，不等于期望代入该函数的值。 | 波动率拖累：复利增长率 ≈ 均值 - σ²/2。10% 均值、20% 波动率时约 8%。 | 先涨 50% 再跌 50%：总计亏损 25%。 |\n\n## 第 5 关：时间序列（市场有时是有记忆的）。工具：statsmodels, arch\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 5.1 对数收益率 | r = ln(Pₜ / Pₜ₋₁) · σyr = σday √252 | 可以在时间维度上直接相加的收益率。 | 1% 的日波动率大约对应 15.9% 的年化波动率。 | 为什么量化中常用对数收益率，而不是简单收益率？ |\n| 5.2 自相关 | ρₖ = Corr(rₜ, rₜ₋ₖ) | 今天的走势能否透露关于明天的信息？ | 正自相关对应动量效应；负自相关对应均值回归。 | 一阶滞后自相关系数为负意味着什么？ |\n| 5.3 平稳性检验 (ADF) | Δyₜ = α + γ yₜ₋₁ + … + εₜ | 若拒绝 γ = 0 的原假设，说明序列会不断拉回其均值。 | 只有平稳的价差序列才能安全地用来做均值回归交易。 | 资产价格是平稳的吗？不是。收益率大致是平稳的。 |\n| 5.4 协整与半衰期 | s = ln A - β ln B · 半衰期 = -ln 2 / λ | 两个价格被长期绑定在一起，以及偏离后价差收敛有多快。 | 配对交易。λ = -0.05 对应约 13.9 天的回归半衰期。 | 请解释相关性（correlation）与协整（cointegration）的区别。 |\n| 5.5 GARCH(1,1) | σₜ² = ω + α εₜ₋₁² + β σₜ₋₁² | 波动率具有聚集性：平静之后往往平静，风暴之后往往仍是风暴。 | 预测未来波动率以动态调整仓位。长期方差 = ω / (1 - α - β)。 | 为什么金融市场的波动率会出现聚集现象？ |\n\n## 第 6 关：随机微积分（随机路径的数学）。工具：numpy (Monte Carlo)\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 6.1 随机游走 | Sₜ = S₀ + Σ Xᵢ · Var = t σ² | 偏离起点的典型距离按时间的平方根（√t）增长，而非按时间线性增长。 | 解释了为什么风险随持有期的平方根缩放。 | 100 步等概率 ±1 随机游走：距离起点的典型偏移 = 10。 |\n| 6.2 布朗运动 | Wₜ ~ N(0, t) · (dW)² = dt | 具有独立增量的连续时间随机游走。 | 所有连续时间资产价格模型的基础构件。 | 为什么 (dW)² = dt，而不是 0？ |\n| 6.3 几何布朗运动 (GBM) | dS = μS dt + σS dW | 解析解：Sₜ = S₀ exp((μ - σ²/2)t + σWₜ)。 | 标准的股价演化模型，也是蒙特卡洛定价的核心引擎。 | 为什么几何布朗运动（GBM）模拟出的价格永远不会变为负数？ |\n| 6.4 伊藤引理 (Itô's lemma) | df = (fₜ + μ fₓ + ½σ² fₓₓ) dt + σ fₓ dW | 随机过程版本的链式法则，多出一个 ½σ² 二阶项。 | 推导 Black-Scholes 方程的关键工具，也揭示了波动率拖累的数学根源。 | 对 f = ln S 应用伊藤引理。 |\n| 6.5 鞅与赌徒破产问题 | E[Xₜ₊₁ | 当前] = Xₜ · P(赢) = i / N | 在公平博弈中，没有任何下注策略能创造正期望优势。 | 公平硬币博弈，初始资金 30，赢到 100 或亏到 0 停手：胜率为 30%。 | 亏损后加倍下注（马丁格尔策略）能战胜公平游戏吗？ |\n\n## 第 7 关：衍生品（为未来定价）。工具：py_vollib, QuantLib\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 7.1 Black-Scholes 定价 | C = S N(d₁) - K e⁻ʳᵀ N(d₂) | d₁ = [ln(S/K) + (r + σ²/2)T] / (σ√T)，d₂ = d₁ - σ√T。 | S = K = 100，r = 5%，σ = 20%，T = 1：看涨期权价格 = 10.45。 | 该模型有哪些核心假设？现实中哪一条最先失效？ |\n| 7.2 看涨-看跌期权平价关系 | C - P = S - K e⁻ʳᵀ | 欧式看涨期权与看跌期权的价格被无套利关系牢牢锁定在一起。 | 沿用上例：看跌期权价格 = 10.45 - 100 + 95.12 = 5.57。 | 已知看涨期权价格，求看跌期权价格，并识别潜在套利机会。 |\n| 7.3 希腊字母 (Greeks) | Δ = ∂V/∂S · Γ = ∂²V/∂S² · Θ = ∂V/∂t · ν = ∂V/∂σ | 度量期权价格对各类风险因子的敏感度。 | 用于对冲风险。在上例中，Δ = N(d₁) = 0.64。 | 为什么临近到期时，平值期权的 Gamma 会飙升到最高？ |\n| 7.4 隐含波动率 | 使 BS(σ) = 市场价格 的 σ | 市场当前在期权价格中隐含计价的预期波动率。 | 对比隐含波动率与已实现波动率，发现高估或低估的期权。 | 什么是波动率微笑（volatility smile）？它为什么存在？ |\n| 7.5 Gamma 盈亏 | P&L ≈ ½ Γ S² (σ²已实现 - σ²隐含) dt | 做过 Delta 对冲的期权多头，在已实现波动率高于隐含波动率时赚钱。 | 波动率交易的核心盈利公式。 | 你持有正 Gamma（Long Gamma）仓位，但市场横盘不动，会发生什么？ |\n\n## 第 8 关：投资组合与风险管理（下注多少，最多会亏多少）。工具：numpy, cvxpy\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 8.1 CAPM 资本资产定价模型 | E[Rᵢ] = r(f) + βᵢ (E[Rₘ] - r(f)) · β = Cov(Rᵢ, Rₘ)/Var(Rₘ) | 仅因承担市场系统性风险而应获得的预期回报。 | 将真正的超额收益 Alpha 与单纯的大盘敞口 Beta 剥离开。 | 什么是 Beta？什么是 Alpha？ |\n| 8.2 Fama-French 三因子模型 | Rᵢ - r(f) = α + b MKT + s SMB + h HML + ε | 市场、市值与价值三个因子共同解释了大部分股票收益。 | 检验你的所谓“Alpha”是否只是小盘股或价值股的风格暴露。 | 请说出三个因子的名称，以及各自刻画什么风险溢价。 |\n| 8.3 夏普比率 (Sharpe ratio) | SR = (R - r(f)) / σ · SRyr = SRday × √252 | 每承担一单位风险所获得的超额收益。 | 日度夏普比率 0.1 大约对应年化夏普比率 1.59。 | 为什么一个历史夏普比率很高的策略仍然可能爆仓？ |\n| 8.4 凯利公式 (Kelly criterion) | f* = (bp - q) / b · f* = (μ - r) / σ² | 最大化长期资本复利增长率的最优下注比例。 | 胜率 p = 0.55、1:1 赔率时：满凯利下注 10%。多数专业交易员使用半凯利。 | 为什么实战中直接用满凯利（Full Kelly）非常危险？ |\n| 8.5 VaR、ES 与最大回撤 | VaR₉₅ = 1.645 σ V · ES₉₅ = σ φ(1.645)/0.05 V | 糟糕交易日的亏损阈值，以及突破该阈值后的平均亏损。 | 100 万美元、2% 日波动率：VaR = 3.29 万美元，ES = 4.13 万美元。最大回撤 = 历史最高点到最低点的最大跌幅。 | 为什么单靠 VaR 指标远远不够？ |\n\n## 第 9 关：市场微观结构与执行（优势是如何流失的）。工具：order book data, pandas\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 9.1 买卖价差与中间价 | mid = (bid + ask)/2 · spread = (ask - bid)/mid × 10⁴ bps | 盘口的公允参考价，以及主动吃单穿越盘口的直接成本。 | 每一次完整的开平仓往返都要支付买卖价差成本。 | 是谁赚走了买卖价差？他们承担了什么风险？ |\n| 9.2 订单簿不平衡度 | I = Q(bid) / (Q(bid) + Q(ask)) | 衡量买盘与卖盘哪一侧挂单量更厚重。 | 经典的超短期方向信号。加权中间价 = (P(bid) Q(ask) + P(ask) Q(bid)) / 总挂单量。 | 买一 99.98 × 10，卖一 100.02 × 30：公允价格大概在哪里？ |\n| 9.3 平方根市场冲击模型 | ΔP/P ≈ Y σ √(Q / V) | 大额订单会推动价格向不利方向移动，但冲击幅度慢于线性增长。 | σ = 2%，下单量占日成交量 1%，Y = 1：价格冲击约 0.2%。 | 为什么要把一笔大单拆分到一段时间内分批执行？ |\n| 9.4 VWAP、TWAP 与执行落差 | VWAP = Σ pq / Σ q | TWAP = 按时间均匀拆单；执行落差（Shortfall）= 纸面盈亏 - 实际盈亏。 | 用来评判所有算法执行质量的行业基准。 | 什么情况下你会选择用 TWAP 而不是 VWAP 执行？ |\n| 9.5 Avellaneda-Stoikov 做市模型 | r = s - q γ σ² (T - t) | 最优报价价差 = γσ²(T - t) + (2/γ) ln(1 + γ/k)。 | 通过倾斜双边报价来主动消化库存风险的做市策略框架。 | 你当前持有净多头库存，应该如何调整双边报价？ |\n\n## 第 10 关：量化研究与机器学习（不自欺欺人的艺术）。工具：scikit-learn, xgboost, hmmlearn\n| 编号 | 公式 | 含义 | 实战如何赚钱 | 面试考法 |\n|---|---|---|---|---|\n| 10.1 回测偏差 | t 时刻产生信号 → t + 1 时刻执行交易 | 前视偏差、幸存者偏差、数据窥探、遗漏交易成本。 | 绝大多数虚假高收益回测背后的四大漏洞。 | 请列举三种回测“撒谎”的方式。 |\n| 10.2 滚动前向验证 | 训练集 [历史] → 测试集 [下一段] → 向前滚动 | 永远在模型从未见过的未来数据上验证，并清除重叠标签窗口。 | 评估样本外真实表现的唯一诚实方法。 | 为什么随机打乱的 K 折交叉验证不能用于金融时间序列？ |\n| 10.3 紧缩夏普比率 (Deflated Sharpe) | SR₀ = σ(SR) [(1-γ)Φ⁻¹(1 - 1/N) + γΦ⁻¹(1 - 1/(Ne))] | 在 N 次毫无价值的随机尝试中，最幸运的那个策略所呈现的期望夏普。 | N = 50、σ(SR) = 0.5 时：你的策略夏普必须超过 1.14 才值得认真看待。 | 你回测了 100 个策略，其中最好的那一个是真的有效吗？ |\n| 10.4 精确率、召回率与 F1 | P = TP/(TP+FP) · R = TP/(TP+FN) · F1 = 2PR/(P+R) | 你预测“出手”时有多少次是对的，以及你抓住了多少真正的盈利机会。 | 用来评估决定“做还是不做”的元标签（meta-labeling）过滤器。 | 模型准确率高达 99%，为什么它依然可能毫无用处？ |\n| 10.5 市场状态模型 (HMM) | P(sₜ | sₜ₋₁) = 状态转移矩阵 | 从可观测的收益率序列中反推隐含的市场状态。 | 根据当前市场状态动态启停或切换不同策略。 | 在给市场状态打标签时，如何避免引入前视偏差？ |\n\n## 学习路径\n- 初学者：第 1 → 2 → 3 → 4 关，然后亲手搭建第一个回测系统。\n- 系统化交易员：补充第 5 → 8 → 9 → 10 关。\n- 期权交易员：补充第 6 → 7 关，再学第 8 关。\n- 量化研究员：全部十关。第 10 关决定前面的一切是否真实有效。\n\n## 免费学习资源\n- MIT OCW 18.S096：金融数学应用（Math with Applications in Finance）\n- 3Blue1Brown：线性代数与微积分的本质（Essence of Linear Algebra and Calculus）\n- Khan Academy：概率与统计（Statistics and Probability）\n- Kenneth French Data Library：免费因子数据库\n- StatQuest (YouTube)：可视化统计学与机器学习\n",
+  "stats": {
+    "levels": 10,
+    "formulas": 50,
+    "calculators": 31
+  }
+}

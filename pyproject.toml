@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quant-trading-math"
+version = "1.0.0"
+description = "量化交易机器人背后的数学：10 个关卡、50 个核心公式、经过测试的 Python 函数库，适用于各类交易系统。"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+authors = [{name = "51bodila"}]
+keywords = ["quant", "trading", "finance", "math", "black-scholes", "kelly", "sharpe", "backtesting"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/natelindev/quant-trading-math-zh"
+Website = "https://natelindev.github.io/quant-trading-math-zh/"
+
+[tool.setuptools]
+packages = ["qtmath"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
